@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="format-detection" content="telephone=yes" />
   <link rel="manifest" href="manifest.json" />
+  <link rel="preload" href="posts.json" as="fetch" crossorigin="anonymous" />
   <link rel="icon" type="image/png" href="icon-192.png" />
   <link rel="apple-touch-icon" href="icon-192.png" />
   <title>Краснодар | Квартиры Даром — Реальные объекты и цены</title>
@@ -577,6 +578,34 @@
       background: rgba(10, 10, 13, 0.82);
       color: #fff;
       border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .video-loading-pill {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 4;
+      background: rgba(10, 10, 13, 0.82);
+      border: 1px solid rgba(255, 214, 0, 0.5);
+      color: var(--yellow);
+      padding: 8px 13px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      pointer-events: none;
+      backdrop-filter: blur(8px);
+      transition: opacity 0.2s;
+    }
+    .video-loading-pill.hidden { opacity: 0; }
+    .mini-spin {
+      width: 14px; height: 14px;
+      border: 2px solid rgba(255, 214, 0, 0.28);
+      border-top-color: var(--yellow);
+      border-radius: 50%;
+      animation: spin 0.75s linear infinite;
     }
     .tg-embed-frame {
       width: 100%;
@@ -1784,25 +1813,26 @@ async function computeSha256(str) {
    STATE & STORAGE (с очисткой старых демо-данных kd_v4)
    ========================================================= */
 const STORAGE_KEYS = {
-  config: "kd_v8_config",
-  posts: "kd_v8_raw_posts",
-  favs: "kd_v8_favs",
-  leads: "kd_v8_leads",
-  lastSync: "kd_v8_last_sync"
+  config: "kd_v9_config",
+  posts: "kd_v9_raw_posts",
+  favs: "kd_v9_favs",
+  leads: "kd_v9_leads",
+  lastSync: "kd_v9_last_sync"
 };
 
 function purgeLegacyDemoStorage() {
   try {
     [
-      ["kd_v7_config", STORAGE_KEYS.config], ["kd_v6_config", STORAGE_KEYS.config],
-      ["kd_v7_favs", STORAGE_KEYS.favs], ["kd_v6_favs", STORAGE_KEYS.favs],
-      ["kd_v7_leads", STORAGE_KEYS.leads], ["kd_v6_leads", STORAGE_KEYS.leads]
+      ["kd_v8_config", STORAGE_KEYS.config], ["kd_v7_config", STORAGE_KEYS.config], ["kd_v6_config", STORAGE_KEYS.config],
+      ["kd_v8_favs", STORAGE_KEYS.favs], ["kd_v7_favs", STORAGE_KEYS.favs], ["kd_v6_favs", STORAGE_KEYS.favs],
+      ["kd_v8_leads", STORAGE_KEYS.leads], ["kd_v7_leads", STORAGE_KEYS.leads], ["kd_v6_leads", STORAGE_KEYS.leads]
     ].forEach(([oldK, newK]) => {
       if (!localStorage.getItem(newK) && localStorage.getItem(oldK)) {
         localStorage.setItem(newK, localStorage.getItem(oldK));
       }
     });
     [
+      "kd_v8_raw_posts", "kd_v8_last_sync",
       "kd_v7_raw_posts", "kd_v7_last_sync",
       "kd_v6_raw_posts", "kd_v6_last_sync",
       "kd_v5_raw_posts", "kd_v5_config", "kd_v5_last_sync",
@@ -1980,6 +2010,12 @@ function jaccardSimilarity(setA, setB) {
 function isDuplicatePost(a, b, thresholdPct) {
   if (a.id === b.id) return true;
   if (!!a.isRent !== !!b.isRent) return false; // Аренду и продажу не склеиваем
+  // Два разных поста из ОДНОЙ и той же группы (например, оба из Telegram) склеиваем только при почти 100% совпадении текста
+  if (a.source && b.source && a.source === b.source) {
+    const wA = getWordSet((a.title || "") + " " + (a.description || ""));
+    const wB = getWordSet((b.title || "") + " " + (b.description || ""));
+    return jaccardSimilarity(wA, wB) >= 92;
+  }
 
   const priceA = Number(a.price) || 0;
   const priceB = Number(b.price) || 0;
@@ -2178,6 +2214,17 @@ function extractPriceInfo(rawText) {
     }
   }
 
+  if (!isRent) {
+    const shortLblRe = /(?:новая\s+цена|актуальная\s+цена|цена|стоимость)\s*[:\-–—=]?\s*(\d[ .,\u00a0\u202f]\d{3}|\d{4})(?![\d.,]|\s*(?:м2|м²|кв|сот|год))/gi;
+    let sm;
+    while ((sm = shortLblRe.exec(cleaned)) !== null) {
+      const prefix = cleaned.slice(Math.max(0, sm.index - 14), sm.index);
+      if (/старая\s*$/i.test(prefix)) continue;
+      const rawNum = parseInt(sm[1].replace(/\D/g, ""), 10);
+      if (rawNum >= 1000 && rawNum <= 99999) return { price: rawNum * 1000, isRent: false };
+    }
+  }
+
   const currRe = new RegExp(AMOUNT_SRC + "(?:[ \\t]*(?:₽|руб(?:лей|ля|\\.)?|р\\.(?!\\w)|р(?![а-яёa-z])))?", "gi");
   let m;
   while ((m = currRe.exec(cleaned)) !== null) {
@@ -2234,10 +2281,13 @@ function parsePostText(rawText, source, sourceUrl, photos = [], dateStr = null, 
   if (floorMatch) floor = floorMatch[1].replace(/\s+/g, "");
 
   let type = "1-к";
-  if (/дом|коттедж|таунхаус|участок|соток|сот\./i.test(text)) type = "Дома/Участки";
-  else if (/студи/i.test(text)) type = "Студия";
-  else if (/(?:3\s*-?\s*к|3\s*комн|тр[её]хкомн|тр[её]шка|4\s*-?\s*к|евро\s*-?\s*3)/i.test(text)) type = "3-к+";
-  else if (/(?:2\s*-?\s*к|2\s*комн|двухкомн|двушка|евро\s*-?\s*2|евродвуш)/i.test(text)) type = "2-к";
+  const isFlatHint = /(?:студи|кварт|(?:^|[^\dа-яё])[1-4]\s*-?\s*к(?![а-яё])|комн\.?|однушк|двушк|тр[её]шк|евро\s*-?\s*[23]|жк\s|лифт|этаж\s*\d+\s*\/\s*\d+)/i.test(text);
+  if (/студи/i.test(text)) type = "Студия";
+  else if (/(?:(?:^|[^\dа-яё])[345]\s*-?\s*к(?![а-яё])|[345]\s*-?\s*комн|тр[её]хкомн|тр[её]шка|евро\s*-?\s*3)/i.test(text)) type = "3-к+";
+  else if (/(?:(?:^|[^\dа-яё])2\s*-?\s*к(?![а-яё])|2\s*-?\s*комн|двухкомн|двушка|евро\s*-?\s*2|евродвуш)/i.test(text)) type = "2-к";
+  else if (/(?:(?:^|[^\dа-яё])1\s*-?\s*к(?![а-яё])|1\s*-?\s*комн|однокомн|однушка)/i.test(text)) type = "1-к";
+  else if (!isFlatHint && /(?:коттедж|таунхаус|участок|соток|сот\.|частный\s+дом|продам\s+дом|дом\s+\d+\s*(?:м2|м²|кв))/i.test(text)) type = "Дома/Участки";
+  else if (/(?:коттедж|таунхаус|земельн[а-яё]*\s+участок|участок\s+\d+\s*сот)/i.test(text)) type = "Дома/Участки";
 
   let district = "Краснодар";
   const jkMatch = text.match(/ЖК\s*[«"']?([А-ЯЁA-Za-z0-9\-\s]{3,28})[»"']?/i);
@@ -2875,38 +2925,73 @@ function getInlineEmbedUrl(item) {
   return "";
 }
 
+function markVideoReady(vid) {
+  const wrap = vid.closest(".card-media, .gallery-wrap");
+  if (!wrap) return;
+  const pill = wrap.querySelector(".video-loading-pill");
+  if (pill) pill.classList.add("hidden");
+}
+function markVideoWaiting(vid) {
+  const wrap = vid.closest(".card-media, .gallery-wrap");
+  if (!wrap) return;
+  const pill = wrap.querySelector(".video-loading-pill");
+  if (pill && !vid.paused) pill.classList.remove("hidden");
+}
+
 let feedVideoObserver = null;
+let activeFeedVideo = null;
 function initFeedVideoAutoplay() {
   if (feedVideoObserver) {
     feedVideoObserver.disconnect();
     feedVideoObserver = null;
   }
+  activeFeedVideo = null;
   const vids = document.querySelectorAll("video.auto-feed-video");
   if (!vids.length) return;
+
+  const ratios = new Map();
+  const playOnlyBest = () => {
+    let bestVid = null;
+    let bestRatio = 0.4;
+    ratios.forEach((r, v) => {
+      if (r >= bestRatio) { bestRatio = r; bestVid = v; }
+    });
+    if (bestVid === activeFeedVideo) return;
+    // Останавливаем предыдущее видео, чтобы весь канал 4G шёл только на одно текущее видео!
+    vids.forEach(v => {
+      if (v !== bestVid && !v.paused) {
+        v.pause();
+        const pill = v.closest(".card-media")?.querySelector(".video-loading-pill");
+        if (pill) pill.classList.add("hidden");
+      }
+    });
+    activeFeedVideo = bestVid;
+    if (bestVid) {
+      if (bestVid.dataset.src && !bestVid.getAttribute("src")) {
+        bestVid.src = bestVid.dataset.src;
+      }
+      if (bestVid.readyState < 3) {
+        const pill = bestVid.closest(".card-media")?.querySelector(".video-loading-pill");
+        if (pill) pill.classList.remove("hidden");
+      }
+      const p = bestVid.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+  };
 
   if ("IntersectionObserver" in window) {
     feedVideoObserver = new IntersectionObserver((entries) => {
       entries.forEach(entry => {
-        const v = entry.target;
-        if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
-          if (v.dataset.src && !v.getAttribute("src")) {
-            v.src = v.dataset.src;
-          }
-          const p = v.play();
-          if (p && typeof p.catch === "function") p.catch(() => {});
-        } else {
-          if (!v.paused) v.pause();
-        }
+        ratios.set(entry.target, entry.isIntersecting ? entry.intersectionRatio : 0);
       });
-    }, { rootMargin: "120px 0px", threshold: [0.1, 0.35, 0.6] });
+      playOnlyBest();
+    }, { threshold: [0, 0.25, 0.45, 0.7] });
 
     vids.forEach(v => feedVideoObserver.observe(v));
-  } else {
-    vids.forEach(v => {
-      if (v.dataset.src && !v.getAttribute("src")) v.src = v.dataset.src;
-      const p = v.play();
-      if (p && typeof p.catch === "function") p.catch(() => {});
-    });
+  } else if (vids[0]) {
+    if (vids[0].dataset.src && !vids[0].getAttribute("src")) vids[0].src = vids[0].dataset.src;
+    const p = vids[0].play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
   }
 }
 
@@ -3018,7 +3103,9 @@ function renderCardHtml(item) {
         data-remote="${escapeAttr((item.remoteVideos && item.remoteVideos[0] && item.remoteVideos[0] !== directVideos[0]) ? item.remoteVideos[0] : "")}"
         poster="${escapeAttr(cover)}"
         muted loop playsinline webkit-playsinline preload="none"
+        onloadeddata="markVideoReady(this)" oncanplay="markVideoReady(this)" onplaying="markVideoReady(this)" onwaiting="markVideoWaiting(this)"
         onerror="handleCardVideoError(this)"></video>
+      <div class="video-loading-pill hidden"><span class="mini-spin"></span>Загрузка видео...</div>
       <div class="video-controls-bar">
         <button type="button" class="vid-pill-btn vid-mute-btn" onclick="event.stopPropagation(); toggleCardMute(this)" title="Включить или выключить звук" aria-label="Звук">🔇</button>
       </div>
@@ -3130,7 +3217,9 @@ function openDetail(id) {
     detailMediaHtml = `
       <div class="gallery-wrap is-video" id="detailMediaBox" data-embed="${escapeAttr(embedUrl)}" data-source="${escapeAttr(sourceLink)}" data-poster="${escapeAttr(poster)}" data-fallback="${escapeAttr(fallback)}">
         <video id="detailMainVideo" src="${escapeAttr(directVideos[0])}" data-remote="${escapeAttr(remoteVid)}" poster="${escapeAttr(poster)}" controls autoplay muted loop playsinline webkit-playsinline preload="auto"
+          onloadeddata="markVideoReady(this)" oncanplay="markVideoReady(this)" onplaying="markVideoReady(this)" onwaiting="markVideoWaiting(this)"
           onerror="handleDetailVideoError(this)"></video>
+        <div class="video-loading-pill"><span class="mini-spin"></span>Загрузка видео...</div>
       </div>`;
   } else if (isVideoPost) {
     // Видео без прямой mp4-ссылки (>20 МБ): показываем постер + кнопки запуска (без слепого чёрного iframe!)
@@ -3247,7 +3336,7 @@ function setDetailVideo(btn) {
   if (!box) return;
   box.classList.add("is-video");
   box.removeAttribute("style");
-  box.innerHTML = `<video id="detailMainVideo" src="${escapeAttr(btn.dataset.src)}" poster="${escapeAttr(btn.dataset.poster || "")}" controls autoplay muted loop playsinline webkit-playsinline preload="auto"></video>`;
+  box.innerHTML = `<video id="detailMainVideo" src="${escapeAttr(btn.dataset.src)}" poster="${escapeAttr(btn.dataset.poster || "")}" controls autoplay muted loop playsinline webkit-playsinline preload="auto" onloadeddata="markVideoReady(this)" oncanplay="markVideoReady(this)" onplaying="markVideoReady(this)" onwaiting="markVideoWaiting(this)"></video><div class="video-loading-pill"><span class="mini-spin"></span>Загрузка видео...</div>`;
   btn.parentNode.querySelectorAll("img, button").forEach(i => i.classList.remove("active"));
   btn.classList.add("active");
 }
@@ -3838,7 +3927,7 @@ function closeModal(id) {
   const anyOpen = document.querySelector(".modal-backdrop.open");
   if (!anyOpen) {
     document.body.style.overflow = "";
-    initFeedVideoAutoplay();
+    setTimeout(initFeedVideoAutoplay, 120);
   }
 }
 function escapeHtml(s) {
