@@ -1813,25 +1813,26 @@ async function computeSha256(str) {
    STATE & STORAGE (с очисткой старых демо-данных kd_v4)
    ========================================================= */
 const STORAGE_KEYS = {
-  config: "kd_v9_config",
-  posts: "kd_v9_raw_posts",
-  favs: "kd_v9_favs",
-  leads: "kd_v9_leads",
-  lastSync: "kd_v9_last_sync"
+  config: "kd_v91_config",
+  posts: "kd_v91_raw_posts",
+  favs: "kd_v91_favs",
+  leads: "kd_v91_leads",
+  lastSync: "kd_v91_last_sync"
 };
 
 function purgeLegacyDemoStorage() {
   try {
     [
-      ["kd_v8_config", STORAGE_KEYS.config], ["kd_v7_config", STORAGE_KEYS.config], ["kd_v6_config", STORAGE_KEYS.config],
-      ["kd_v8_favs", STORAGE_KEYS.favs], ["kd_v7_favs", STORAGE_KEYS.favs], ["kd_v6_favs", STORAGE_KEYS.favs],
-      ["kd_v8_leads", STORAGE_KEYS.leads], ["kd_v7_leads", STORAGE_KEYS.leads], ["kd_v6_leads", STORAGE_KEYS.leads]
+      ["kd_v9_config", STORAGE_KEYS.config], ["kd_v8_config", STORAGE_KEYS.config], ["kd_v7_config", STORAGE_KEYS.config], ["kd_v6_config", STORAGE_KEYS.config],
+      ["kd_v9_favs", STORAGE_KEYS.favs], ["kd_v8_favs", STORAGE_KEYS.favs], ["kd_v7_favs", STORAGE_KEYS.favs], ["kd_v6_favs", STORAGE_KEYS.favs],
+      ["kd_v9_leads", STORAGE_KEYS.leads], ["kd_v8_leads", STORAGE_KEYS.leads], ["kd_v7_leads", STORAGE_KEYS.leads], ["kd_v6_leads", STORAGE_KEYS.leads]
     ].forEach(([oldK, newK]) => {
       if (!localStorage.getItem(newK) && localStorage.getItem(oldK)) {
         localStorage.setItem(newK, localStorage.getItem(oldK));
       }
     });
     [
+      "kd_v9_raw_posts", "kd_v9_last_sync",
       "kd_v8_raw_posts", "kd_v8_last_sync",
       "kd_v7_raw_posts", "kd_v7_last_sync",
       "kd_v6_raw_posts", "kd_v6_last_sync",
@@ -2346,21 +2347,45 @@ function appendSyncLog(msg) {
   el.scrollTop = el.scrollHeight;
 }
 
+function isLocalMediaPath(u) {
+  const s = String(u || "");
+  return s.startsWith("media/") || s.startsWith("./media/") || s.startsWith("data:");
+}
+function pickBestMediaList(incoming, existing) {
+  const inc = (incoming || []).filter(Boolean);
+  const old = (existing || []).filter(Boolean);
+  const incHasLocal = inc.some(isLocalMediaPath);
+  const oldHasLocal = old.some(isLocalMediaPath);
+  // Локальные файлы в media/ (работают без VPN) никогда не затираем внешними ссылками Telegram CDN
+  if (incHasLocal) return inc;
+  if (oldHasLocal) return old;
+  return inc.length ? inc : old;
+}
+function pickBestMediaSingle(incoming, existing) {
+  if (isLocalMediaPath(incoming)) return incoming;
+  if (isLocalMediaPath(existing)) return existing;
+  return incoming || existing || "";
+}
+
 function mergeIncomingPost(parsed) {
   if (!parsed || parsed.isDemo) return false;
   const idx = rawPosts.findIndex(p => p.id === parsed.id);
   if (idx === -1) { rawPosts.unshift(parsed); return true; }
-  // Не перезатираем ручную правку цены пустым нулём
   const old = rawPosts[idx];
+  const bestPhotos = pickBestMediaList(parsed.photos, old.photos);
+  const bestVideos = pickBestMediaList(parsed.videos, old.videos);
+  const bestPoster = pickBestMediaSingle(parsed.videoPoster, old.videoPoster);
   rawPosts[idx] = {
     ...old,
     ...parsed,
     price: (old.manualEdited ? old.price : (parsed.price || old.price || 0)),
     title: old.manualEdited ? old.title : parsed.title,
-    photos: (parsed.photos && parsed.photos.length) ? parsed.photos : (old.photos || []),
-    videos: (parsed.videos && parsed.videos.length) ? parsed.videos : (old.videos || []),
-    hasVideo: Boolean(parsed.hasVideo || (parsed.videos && parsed.videos.length) || old.hasVideo || (old.videos && old.videos.length)),
-    videoPoster: parsed.videoPoster || old.videoPoster || "",
+    photos: bestPhotos,
+    videos: bestVideos,
+    remotePhotos: (parsed.remotePhotos && parsed.remotePhotos.length) ? parsed.remotePhotos : (old.remotePhotos || []),
+    remoteVideos: (parsed.remoteVideos && parsed.remoteVideos.length) ? parsed.remoteVideos : (old.remoteVideos || []),
+    hasVideo: Boolean(parsed.hasVideo || bestVideos.length || old.hasVideo),
+    videoPoster: bestPoster,
     videoDuration: parsed.videoDuration || old.videoDuration || "",
     tgPost: parsed.tgPost || old.tgPost || "",
     embedUrl: parsed.embedUrl || old.embedUrl || ""
@@ -2662,12 +2687,12 @@ async function syncAllSources(verbose = false, fromStartup = false) {
       renderAll();
     }
 
-    // Шаг 2: внешние браузерные прокси дёргаем ТОЛЬКО если posts.json пуст или пользователь сам нажал «Обновить»
-    const needExtraSources = (jsonRes.loaded === 0 && rawPosts.length === 0) || verbose || Boolean(config.vkToken) || Boolean(config.maxFeedUrl);
+    // Шаг 2: внешние браузерные прокси для Telegram дёргаем ТОЛЬКО если posts.json пустой!
+    // Если posts.json уже наполнен через GitHub Actions, не дёргаем заблокированный без VPN Telegram CDN.
+    const needExtraSources = (jsonRes.loaded === 0 && rawPosts.length === 0) || Boolean(config.vkToken) || Boolean(config.maxFeedUrl);
     if (needExtraSources) {
       const tasks = [];
-      // Telegram через CORS-прокси нужен только если posts.json пустой или при ручном обновлении
-      if (jsonRes.loaded === 0 || verbose) {
+      if (jsonRes.loaded === 0) {
         tasks.push(
           syncTelegram().then(n => { totalAdded += n; }).catch(e => {
             appendSyncLog("Telegram (прокси): " + e.message);
@@ -2701,7 +2726,9 @@ async function syncAllSources(verbose = false, fromStartup = false) {
     }
 
     const dedupCheck = buildDisplayPosts(rawPosts, config.dedupEnabled);
-    appendSyncLog(`Готово! Записей: ${rawPosts.length}, уникальных: ${dedupCheck.items.length} (скрыто дублей: ${dedupCheck.hiddenDuplicates}).`);
+    const vidPosts = rawPosts.filter(p => p.videos && p.videos.length);
+    const localVidPosts = vidPosts.filter(p => isLocalMediaPath(p.videos[0]));
+    appendSyncLog(`Готово! Записей: ${rawPosts.length}, уникальных: ${dedupCheck.items.length} (скрыто дублей: ${dedupCheck.hiddenDuplicates}). Видео локально без VPN: ${localVidPosts.length}/${vidPosts.length}.`);
     if (verbose) {
       if (totalAdded > 0) showToast(`Загружено новых постов: ${totalAdded}`);
       else if (rawPosts.length === 0) showToast("Посты пока не загрузились — проверьте сеть или импортируйте в админке");
@@ -3249,7 +3276,7 @@ function openDetail(id) {
   const thumbsHtml = totalMediaItems > 1 ? `
     <div class="gallery-thumbs">
       ${directVideos.map((v, idx) => `<button type="button" class="gallery-thumb-vid ${idx === 0 ? "active" : ""}" data-src="${escapeAttr(v)}" data-poster="${escapeAttr(poster)}" onclick="setDetailVideo(this)">▶ ${idx + 1}</button>`).join("")}
-      ${photos.map((p, idx) => `<img src="${escapeAttr(p)}" data-src="${escapeAttr(p)}" class="${(!directVideos.length && idx === 0) ? "active" : ""}" onclick="setDetailImg(this)" />`).join("")}
+      ${photos.map((p, idx) => `<img src="${escapeAttr(p)}" data-src="${escapeAttr(p)}" data-fallback="${escapeAttr(fallback)}" class="${(!directVideos.length && idx === 0) ? "active" : ""}" onclick="setDetailImg(this)" onerror="this.onerror=null;this.src=this.dataset.fallback;" />`).join("")}
     </div>
   ` : "";
 
@@ -3324,9 +3351,10 @@ function openDetail(id) {
 function setDetailImg(thumb) {
   const box = document.getElementById("detailMediaBox");
   if (!box) return;
+  const fb = thumb.dataset.fallback || "";
   box.classList.remove("is-video");
   box.removeAttribute("style");
-  box.innerHTML = `<img id="detailMainImg" src="${escapeAttr(thumb.dataset.src)}" alt="" />`;
+  box.innerHTML = `<img id="detailMainImg" src="${escapeAttr(thumb.dataset.src)}" data-fallback="${escapeAttr(fb)}" alt="" onerror="this.onerror=null;if(this.dataset.fallback)this.src=this.dataset.fallback;" />`;
   thumb.parentNode.querySelectorAll("img, button").forEach(i => i.classList.remove("active"));
   thumb.classList.add("active");
 }
@@ -3358,7 +3386,7 @@ function handleDetailVideoError(vid) {
   box.innerHTML = `
     ${poster ? `<img class="video-bg-dim" src="${escapeAttr(poster)}" alt="" />` : ""}
     <div class="video-fallback-overlay">
-      <div class="video-fallback-label">Видео недоступно напрямую в сети</div>
+      <div class="video-fallback-label">Видео не открылось без VPN — обновите папку media в GitHub Actions</div>
       <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
         ${sourceUrl ? `<a href="${escapeAttr(sourceUrl)}" target="_blank" rel="noopener" class="btn btn-yellow btn-sm">Смотреть в канале ↗</a>` : ""}
         ${embedUrl ? `<button type="button" class="btn btn-dark btn-sm" onclick="openDetailEmbedOrSource()">Попробовать плеер</button>` : ""}
