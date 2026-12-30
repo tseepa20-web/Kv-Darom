@@ -1,5 +1,5 @@
-const CACHE_NAME = "kd-v9-shell";
-const MEDIA_CACHE = "kd-v9-media";
+const CACHE_NAME = "kd-v91-shell";
+const MEDIA_CACHE = "kd-v91-media";
 const SHELL_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
