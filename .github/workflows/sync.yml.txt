@@ -1,0 +1,46 @@
+name: Sync Real Posts (TG / VK / MAX)
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Ensure ffmpeg for faststart video optimization
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+      - name: Pull real posts & optimize media
+        env:
+          TG_CHANNEL: firstprices
+          VK_GROUP_ID: "244465560"
+          VK_TOKEN: ${{ secrets.VK_TOKEN }}
+          MAX_BOT_TOKEN: ${{ secrets.MAX_BOT_TOKEN }}
+          MAX_CHAT_ID: ${{ vars.MAX_CHAT_ID }}
+          MAX_CHANNEL_URL: ${{ vars.MAX_CHANNEL_URL }}
+          MAX_FEED_URL: ${{ vars.MAX_FEED_URL }}
+          MIRROR_MEDIA: "1"
+          OPTIMIZE_VIDEO: "1"
+        run: python scripts/sync_posts.py
+      - name: Commit updated posts and media
+        run: |
+          if [ -n "$(git status --porcelain posts.json media)" ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add -A posts.json media
+            git commit -m "chore: update real posts and faststart media"
+            git push
+          else
+            echo "No new changes"
+          fi
