@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Синхронизация реальных постов для «Краснодар | Квартиры Даром».
+Синхронизация реальных постов (включая видео!) для «Краснодар | Квартиры Даром».
 Источники:
-  - Telegram: https://t.me/s/<TG_CHANNEL> (по умолчанию firstprices) — работает без ключей
+  - Telegram: https://t.me/s/<TG_CHANNEL> (по умолчанию firstprices, 2 страницы / ~40 свежих постов)
   - ВКонтакте: VK API wall.get (нужен секрет VK_TOKEN и VK_GROUP_ID=244465560)
   - MAX: необязательная переменная MAX_FEED_URL (JSON-лента)
 
-Скрипт не добавляет демо-посты и не подставляет выдуманные цены:
-если цена не указана однозначно, сохраняется price = 0 («Цена по запросу»).
+Скрипт извлекает прямые ссылки на видео (<video src>, <source src>), длительность,
+обложку (videoPoster), идентификатор поста Telegram (tgPost) для встроенного плеера,
+а также реальные цены без демо-заглушек.
 """
 
 import hashlib
@@ -25,6 +26,7 @@ TG_CHANNEL = os.environ.get("TG_CHANNEL", "firstprices").lstrip("@").strip() or 
 VK_GROUP_ID = re.sub(r"\D", "", os.environ.get("VK_GROUP_ID", "244465560")) or "244465560"
 VK_TOKEN = os.environ.get("VK_TOKEN", "").strip()
 MAX_FEED_URL = os.environ.get("MAX_FEED_URL", "").strip()
+TG_PAGES = max(1, min(4, int(os.environ.get("TG_PAGES", "2"))))
 OUT_PATH = os.environ.get("OUT_PATH", "posts.json")
 
 DISTRICTS = [
@@ -188,7 +190,21 @@ def extract_price(raw_text: str):
 
     return 0, is_rent
 
-def parse_post_text(raw_text, source, source_url, photos=None, date_str=None, custom_id=None):
+def format_duration(sec):
+    try:
+        s = int(sec)
+        if s <= 0:
+            return ""
+        return f"{s // 60}:{s % 60:02d}"
+    except Exception:
+        return ""
+
+def parse_post_text(
+    raw_text, source, source_url,
+    photos=None, date_str=None, custom_id=None,
+    videos=None, has_video=False, video_poster="", video_duration="",
+    tg_post="", embed_url="", video_too_big=False
+):
     text = (raw_text or "").strip()
     if not text:
         return None
@@ -245,6 +261,8 @@ def parse_post_text(raw_text, source, source_url, photos=None, date_str=None, cu
         "vk": f"ВКонтакте • club{VK_GROUP_ID}",
         "max": "MAX • Квартиры Даром"
     }
+    clean_videos = [v for v in (videos or []) if v]
+    clean_photos = [p for p in (photos or []) if p]
     return {
         "id": custom_id or f"{source}-{h}",
         "source": source,
@@ -258,7 +276,14 @@ def parse_post_text(raw_text, source, source_url, photos=None, date_str=None, cu
         "floor": floor,
         "district": district,
         "description": text,
-        "photos": photos or [],
+        "photos": clean_photos,
+        "videos": clean_videos,
+        "hasVideo": bool(has_video or clean_videos or embed_url),
+        "videoPoster": video_poster or "",
+        "videoDuration": video_duration or "",
+        "videoTooBig": bool(video_too_big and not clean_videos),
+        "tgPost": tg_post or "",
+        "embedUrl": embed_url or "",
         "date": date_str or datetime.now(timezone.utc).isoformat(),
         "isNew": True,
         "isDemo": False
@@ -270,17 +295,21 @@ def is_real_estate_post(text: str) -> bool:
         text, re.I
     ))
 
-def fetch_telegram():
-    url = f"https://t.me/s/{TG_CHANNEL}"
-    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        page = resp.read().decode("utf-8", errors="ignore")
-
+def parse_telegram_page(page: str, channel: str):
     posts = []
+    min_msg_num = None
     blocks = page.split("tgme_widget_message_wrap")
     for blk in blocks[1:]:
         pm = re.search(r'data-post="([^"]+)"', blk)
-        data_post = pm.group(1) if pm else ""
+        data_post = pm.group(1).strip() if pm else ""
+        if data_post and "/" in data_post:
+            try:
+                num = int(data_post.rsplit("/", 1)[1])
+                if min_msg_num is None or num < min_msg_num:
+                    min_msg_num = num
+            except ValueError:
+                pass
+
         tm = re.search(r'<div class="tgme_widget_message_text[^"]*"[^>]*>(.*?)</div>', blk, re.S)
         if not tm:
             continue
@@ -290,22 +319,91 @@ def fetch_telegram():
         text = html_lib.unescape(re.sub(r"<[^>]+>", "", raw_html)).strip()
         if not is_real_estate_post(text):
             continue
+
+        # 1. Прямые ссылки на видео (<video src="..."> и <source src="...">)
+        videos = []
+        for vm in re.findall(r'<video\b[^>]*\bsrc=["\'](https?://[^"\']+)["\']', blk, re.I):
+            u = html_lib.unescape(vm)
+            if u not in videos:
+                videos.append(u)
+        for sm in re.findall(r'<source\b[^>]*\bsrc=["\'](https?://[^"\']+)["\']', blk, re.I):
+            u = html_lib.unescape(sm)
+            if u not in videos:
+                videos.append(u)
+
+        # 2. Флаг наличия видео (даже если Telegram скрыл src для видео > 20 МБ)
+        has_video = bool(videos) or bool(re.search(
+            r'tgme_widget_message_(?:video|roundvideo)', blk, re.I
+        ))
+        video_too_big = has_video and (not videos) and bool(re.search(
+            r'message_media_not_supported|too\s+big', blk, re.I
+        ))
+
+        dur_m = re.search(r'class="[^"]*message_video_duration[^"]*"[^>]*>([^<]+)<', blk, re.I)
+        video_duration = dur_m.group(1).strip() if dur_m else ""
+
+        # 3. Обычные фото (не размытые заглушки от видео)
         photos = []
-        for pm_url in re.findall(r'class="tgme_widget_message_photo_wrap[^"]*"[^>]*style="[^"]*url\([\'"]?(https?://[^\'")]+)[\'"]?\)', blk, re.I):
-            if pm_url not in photos:
-                photos.append(pm_url)
-        if not photos:
-            for vm_url in re.findall(r'class="tgme_widget_message_video_thumb[^"]*"[^>]*style="[^"]*url\([\'"]?(https?://[^\'")]+)[\'"]?\)', blk, re.I):
-                if vm_url not in photos:
-                    photos.append(vm_url)
+        for pm_url in re.findall(
+            r'class="[^"]*tgme_widget_message_photo_wrap[^"]*"[^>]*style="[^"]*url\([\'"]?(https?://[^\'")]+)[\'"]?\)',
+            blk, re.I
+        ):
+            u = html_lib.unescape(pm_url)
+            if u not in photos:
+                photos.append(u)
+
+        # 4. Обложка видео (отдельно в videoPoster, чтобы не подменять обычные фото)
+        video_poster = ""
+        for p_attr in re.findall(r'<video\b[^>]*\bposter=["\'](https?://[^"\']+)["\']', blk, re.I):
+            video_poster = html_lib.unescape(p_attr)
+            break
+        if not video_poster:
+            for vt in re.findall(
+                r'class="[^"]*tgme_widget_message_(?:video|roundvideo)_thumb[^"]*"[^>]*style="[^"]*url\([\'"]?(https?://[^\'")]+)[\'"]?\)',
+                blk, re.I
+            ):
+                video_poster = html_lib.unescape(vt)
+                break
+
+        # Если фото нет и это не большое видео без src, постер можно также оставить как резерв
+        if not photos and video_poster and not video_too_big:
+            photos.append(video_poster)
+
         dt_m = re.search(r'<time[^>]+datetime="([^"]+)"', blk)
         date_str = dt_m.group(1) if dt_m else datetime.now(timezone.utc).isoformat()
-        post_url = f"https://t.me/{data_post}" if data_post else f"https://t.me/{TG_CHANNEL}"
+        post_url = f"https://t.me/{data_post}" if data_post else f"https://t.me/{channel}"
         post_id = f"tg-live-{data_post.replace('/', '-')}" if data_post else None
-        parsed = parse_post_text(text, "tg", post_url, photos, date_str, post_id)
+        parsed = parse_post_text(
+            text, "tg", post_url,
+            photos=photos, date_str=date_str, custom_id=post_id,
+            videos=videos, has_video=has_video, video_poster=video_poster,
+            video_duration=video_duration, tg_post=data_post,
+            video_too_big=video_too_big
+        )
         if parsed:
             posts.append(parsed)
-    return posts
+    return posts, min_msg_num
+
+def fetch_telegram():
+    all_posts = []
+    before_id = None
+    seen_ids = set()
+    for _ in range(TG_PAGES):
+        url = f"https://t.me/s/{TG_CHANNEL}" + (f"?before={before_id}" if before_id else "")
+        req = urllib.request.Request(url, headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+        })
+        with urllib.request.urlopen(req, timeout=20) as resp:
+            page = resp.read().decode("utf-8", errors="ignore")
+        page_posts, min_num = parse_telegram_page(page, TG_CHANNEL)
+        for p in page_posts:
+            if p["id"] not in seen_ids:
+                seen_ids.add(p["id"])
+                all_posts.append(p)
+        if not min_num or (before_id is not None and min_num >= before_id):
+            break
+        before_id = min_num
+    return all_posts
 
 def fetch_vk():
     if not VK_TOKEN:
@@ -326,24 +424,49 @@ def fetch_vk():
         if not is_real_estate_post(text):
             continue
         photos = []
+        videos = []
+        video_poster = ""
+        video_duration = ""
+        embed_url = ""
+        has_video = False
         for att in item.get("attachments", []):
             if att.get("type") == "photo":
                 sizes = att.get("photo", {}).get("sizes", [])
                 if sizes:
                     best = max(sizes, key=lambda s: s.get("width", 0))
-                    if best.get("url"):
+                    if best.get("url") and best["url"] not in photos:
                         photos.append(best["url"])
             elif att.get("type") == "video":
-                imgs = att.get("video", {}).get("image", [])
+                has_video = True
+                vid = att.get("video", {})
+                imgs = vid.get("image", [])
                 if imgs:
                     best = max(imgs, key=lambda s: s.get("width", 0))
                     if best.get("url"):
-                        photos.append(best["url"])
+                        if not video_poster:
+                            video_poster = best["url"]
+                        if best["url"] not in photos:
+                            photos.append(best["url"])
+                if not video_duration and vid.get("duration"):
+                    video_duration = format_duration(vid.get("duration"))
+                if not embed_url and vid.get("player"):
+                    embed_url = vid["player"]
+                files = vid.get("files") or {}
+                for qk in ("mp4_720", "mp4_480", "mp4_360", "mp4_240"):
+                    if files.get(qk):
+                        if files[qk] not in videos:
+                            videos.append(files[qk])
+                        break
         ts = item.get("date")
         date_str = datetime.fromtimestamp(ts, timezone.utc).isoformat() if ts else None
         pid = f"vk-live-{VK_GROUP_ID}-{item.get('id')}"
         purl = f"https://vk.ru/wall-{VK_GROUP_ID}_{item.get('id')}"
-        parsed = parse_post_text(text, "vk", purl, photos, date_str, pid)
+        parsed = parse_post_text(
+            text, "vk", purl,
+            photos=photos, date_str=date_str, custom_id=pid,
+            videos=videos, has_video=has_video, video_poster=video_poster,
+            video_duration=video_duration, embed_url=embed_url
+        )
         if parsed:
             posts.append(parsed)
     return posts
@@ -357,7 +480,16 @@ def fetch_max():
     posts = []
     for i, it in enumerate(items):
         text = it.get("description") or it.get("text") or ""
-        parsed = parse_post_text(text, "max", it.get("url") or "https://max.ru/", it.get("photos") or [], it.get("date"), it.get("id") or f"max-feed-{i}")
+        parsed = parse_post_text(
+            text, "max", it.get("url") or "https://max.ru/",
+            photos=it.get("photos") or [], date_str=it.get("date"),
+            custom_id=it.get("id") or f"max-feed-{i}",
+            videos=it.get("videos") or [],
+            has_video=bool(it.get("hasVideo") or it.get("videos")),
+            video_poster=it.get("videoPoster") or "",
+            video_duration=it.get("videoDuration") or "",
+            embed_url=it.get("embedUrl") or ""
+        )
         if not parsed:
             continue
         if it.get("title"):
@@ -384,9 +516,10 @@ def main():
     for label, fn in [("Telegram", fetch_telegram), ("VK", fetch_vk), ("MAX", fetch_max)]:
         try:
             fetched = fn()
+            vid_cnt = sum(1 for p in fetched if p.get("videos"))
             for p in fetched:
                 by_id[p["id"]] = p
-            print(f"{label}: {len(fetched)} posts fetched")
+            print(f"{label}: {len(fetched)} posts fetched ({vid_cnt} with direct video)")
         except Exception as e:
             print(f"{label} sync warning: {e}", file=sys.stderr)
 
