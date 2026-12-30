@@ -2319,22 +2319,25 @@ function mergeIncomingPost(parsed) {
 }
 
 async function syncPostsJson() {
-  if (location.protocol === "file:") return 0;
+  if (location.protocol === "file:") return { loaded: 0, added: 0 };
   try {
-    const res = await fetch(`./posts.json?t=${Date.now()}`, { cache: "no-store" });
-    if (!res.ok) return 0;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const res = await fetch(`./posts.json?t=${Date.now()}`, { cache: "no-store", signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!res.ok) return { loaded: 0, added: 0 };
     const data = await res.json();
-    if (!Array.isArray(data) || !data.length) return 0;
+    if (!Array.isArray(data) || !data.length) return { loaded: 0, added: 0 };
     let added = 0;
     data.forEach(item => {
       if (item && !item.isDemo && item.id) {
         if (mergeIncomingPost(item)) added++;
       }
     });
-    appendSyncLog(`posts.json: проверено ${data.length}, новых: ${added}.`);
-    return added;
+    appendSyncLog(`posts.json: загружено ${data.length}, новых: ${added}.`);
+    return { loaded: data.length, added };
   } catch (e) {
-    return 0;
+    return { loaded: 0, added: 0 };
   }
 }
 
@@ -2352,20 +2355,41 @@ async function fetchWithProxyFallback(targetUrl) {
     u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
     u => `https://corsproxy.io/?${encodeURIComponent(u)}`
   ];
-  let lastErr = null;
-  for (const build of proxies) {
-    try {
-      const ctrl = new AbortController();
-      const timer = setTimeout(() => ctrl.abort(), 9000);
-      const res = await fetch(build(targetUrl), { signal: ctrl.signal });
-      clearTimeout(timer);
-      if (res.ok) {
-        const txt = await res.text();
-        if (txt && txt.length > 200) return txt;
+  // Параллельный запрос с жёстким таймаутом 4.5 сек (вместо последовательных 3×9 сек)
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    let failed = 0;
+    const ctrls = [];
+    const finishOk = (txt) => {
+      if (settled) return;
+      settled = true;
+      ctrls.forEach(c => { try { c.abort(); } catch (e) {} });
+      resolve(txt);
+    };
+    const finishErr = () => {
+      failed++;
+      if (!settled && failed >= proxies.length) {
+        settled = true;
+        reject(new Error("Прокси не ответили за 4.5 сек"));
       }
-    } catch (e) { lastErr = e; }
-  }
-  throw lastErr || new Error("Прокси временно недоступны");
+    };
+    proxies.forEach(build => {
+      const ctrl = new AbortController();
+      ctrls.push(ctrl);
+      const timer = setTimeout(() => ctrl.abort(), 4500);
+      fetch(build(targetUrl), { signal: ctrl.signal })
+        .then(res => res.ok ? res.text() : Promise.reject(new Error("HTTP " + res.status)))
+        .then(txt => {
+          clearTimeout(timer);
+          if (txt && txt.length > 200) finishOk(txt);
+          else finishErr();
+        })
+        .catch(() => {
+          clearTimeout(timer);
+          finishErr();
+        });
+    });
+  });
 }
 
 async function syncTelegram() {
@@ -2559,9 +2583,14 @@ ${desc}` : (desc || title);
 }
 
 let isSyncing = false;
-async function syncAllSources(verbose = false) {
+let isInitialLoading = false;
+async function syncAllSources(verbose = false, fromStartup = false) {
   if (isSyncing) return;
   isSyncing = true;
+  if (fromStartup && !rawPosts.length) {
+    isInitialLoading = true;
+    renderCatalog();
+  }
   syncAttempted = true;
   const btn = document.getElementById("quickSyncBtn");
   if (btn) btn.classList.add("spinning");
@@ -2570,30 +2599,69 @@ async function syncAllSources(verbose = false) {
 
   let totalAdded = 0;
   try {
-    totalAdded += await syncPostsJson();
-    try { totalAdded += await syncTelegram(); }
-    catch (e) { appendSyncLog("Telegram: браузерный прокси временно недоступен (" + e.message + ")."); }
-    try { totalAdded += await syncVKJsonp(); }
-    catch (e) { appendSyncLog("ВК: ошибка синхронизации."); }
-    try { totalAdded += await syncMaxFeed(); }
-    catch (e) { appendSyncLog("MAX: ошибка загрузки ленты."); }
+    // Шаг 1: мгновенно забираем posts.json с GitHub Pages и СРАЗУ показываем посты на экране!
+    const jsonRes = await syncPostsJson();
+    totalAdded += jsonRes.added;
+    isInitialLoading = false;
 
-    saveState();
-    const nowTime = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
-    localStorage.setItem(STORAGE_KEYS.lastSync, nowTime);
-    document.getElementById("syncStatusText").textContent = `Проверено в ${nowTime} • TG + ВК + MAX`;
-    renderAll();
+    if (jsonRes.loaded > 0 || rawPosts.length > 0) {
+      saveState();
+      const t1 = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+      localStorage.setItem(STORAGE_KEYS.lastSync, t1);
+      document.getElementById("syncStatusText").textContent = `Обновлено в ${t1} • TG + ВК + MAX`;
+      renderAll();
+    }
+
+    // Шаг 2: внешние браузерные прокси дёргаем ТОЛЬКО если posts.json пуст или пользователь сам нажал «Обновить»
+    const needExtraSources = (jsonRes.loaded === 0 && rawPosts.length === 0) || verbose || Boolean(config.vkToken) || Boolean(config.maxFeedUrl);
+    if (needExtraSources) {
+      const tasks = [];
+      // Telegram через CORS-прокси нужен только если posts.json пустой или при ручном обновлении
+      if (jsonRes.loaded === 0 || verbose) {
+        tasks.push(
+          syncTelegram().then(n => { totalAdded += n; }).catch(e => {
+            appendSyncLog("Telegram (прокси): " + e.message);
+          })
+        );
+      }
+      if (config.vkToken) {
+        tasks.push(
+          syncVKJsonp().then(n => { totalAdded += n; }).catch(() => {
+            appendSyncLog("ВК: ошибка синхронизации.");
+          })
+        );
+      }
+      if (config.maxFeedUrl) {
+        tasks.push(
+          syncMaxFeed().then(n => { totalAdded += n; }).catch(() => {
+            appendSyncLog("MAX: ошибка загрузки ленты.");
+          })
+        );
+      }
+      if (tasks.length) {
+        await Promise.all(tasks);
+        saveState();
+        const t2 = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+        localStorage.setItem(STORAGE_KEYS.lastSync, t2);
+        document.getElementById("syncStatusText").textContent = `Обновлено в ${t2} • TG + ВК + MAX`;
+        renderAll();
+      }
+    } else if (!rawPosts.length) {
+      renderAll();
+    }
 
     const dedupCheck = buildDisplayPosts(rawPosts, config.dedupEnabled);
     appendSyncLog(`Готово! Записей: ${rawPosts.length}, уникальных: ${dedupCheck.items.length} (скрыто дублей: ${dedupCheck.hiddenDuplicates}).`);
     if (verbose) {
       if (totalAdded > 0) showToast(`Загружено новых постов: ${totalAdded}`);
       else if (rawPosts.length === 0) showToast("Посты пока не загрузились — проверьте сеть или импортируйте в админке");
-      else showToast("Синхронизация завершена — новых постов нет");
+      else showToast("Лента уже актуальна");
     }
   } finally {
+    isInitialLoading = false;
     isSyncing = false;
     if (btn) btn.classList.remove("spinning");
+    if (!rawPosts.length) renderCatalog();
   }
 }
 
@@ -2747,13 +2815,22 @@ function renderCatalog() {
 
   const container = document.getElementById("catalogList");
   if (!rawPosts.length) {
+    if (isInitialLoading || isSyncing) {
+      container.innerHTML = `
+        <div class="empty-state">
+          <span class="badge badge-real" style="margin-bottom:10px;">⚡ БЫСТРАЯ ЗАГРУЗКА</span>
+          <h3>Загружаем свежие объекты...</h3>
+          <p class="small-note" style="margin:0;">Секунду — подтягиваем актуальные объявления с сервера.</p>
+        </div>`;
+      return;
+    }
     const tgUrl = `https://t.me/${(config.tgChannel || "firstprices").replace(/^@/, "")}`;
     const vkUrl = config.vkUrl || `https://vk.ru/club${config.vkGroupId || "244465560"}`;
     const telHref = "tel:" + normalizePhoneRaw(config.phoneRaw);
     container.innerHTML = `
       <div class="empty-state">
         <span class="badge badge-real" style="margin-bottom:10px;">✅ ТОЛЬКО РЕАЛЬНЫЕ ЦЕНЫ</span>
-        <h3>${isSyncing ? "Загружаем реальные посты..." : "Лента готова к загрузке объектов"}</h3>
+        <h3>Лента готова к загрузке объектов</h3>
         <p class="small-note" style="margin:0 0 14px;">
           Демо-объявления с ненастоящими ценами полностью удалены. Нажмите кнопку ниже, чтобы подтянуть актуальные публикации из ваших каналов, или откройте их напрямую.
         </p>
@@ -2821,7 +2898,7 @@ function initFeedVideoAutoplay() {
           if (!v.paused) v.pause();
         }
       });
-    }, { threshold: [0.1, 0.35, 0.6] });
+    }, { rootMargin: "120px 0px", threshold: [0.1, 0.35, 0.6] });
 
     vids.forEach(v => feedVideoObserver.observe(v));
   } else {
@@ -2939,9 +3016,8 @@ function renderCardHtml(item) {
       <video class="auto-feed-video"
         data-src="${escapeAttr(directVideos[0])}"
         data-remote="${escapeAttr((item.remoteVideos && item.remoteVideos[0] && item.remoteVideos[0] !== directVideos[0]) ? item.remoteVideos[0] : "")}"
-        src="${escapeAttr(directVideos[0])}"
         poster="${escapeAttr(cover)}"
-        autoplay muted loop playsinline webkit-playsinline preload="metadata"
+        muted loop playsinline webkit-playsinline preload="none"
         onerror="handleCardVideoError(this)"></video>
       <div class="video-controls-bar">
         <button type="button" class="vid-pill-btn vid-mute-btn" onclick="event.stopPropagation(); toggleCardMute(this)" title="Включить или выключить звук" aria-label="Звук">🔇</button>
@@ -3788,7 +3864,7 @@ if (lastSync) {
   document.getElementById("syncStatusText").textContent = `Проверено в ${lastSync} • TG + ВК + MAX`;
 }
 if (config.autoSyncOnLoad) {
-  setTimeout(() => syncAllSources(false), 450);
+  syncAllSources(false, true);
 }
 if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
   window.addEventListener("load", () => {
