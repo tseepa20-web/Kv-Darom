@@ -1,0 +1,36 @@
+name: Sync Real Posts (TG / VK / MAX)
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Pull real posts into posts.json
+        env:
+          TG_CHANNEL: firstprices
+          VK_GROUP_ID: "244465560"
+          VK_TOKEN: ${{ secrets.VK_TOKEN }}
+          MAX_FEED_URL: ${{ vars.MAX_FEED_URL }}
+        run: python scripts/sync_posts.py
+      - name: Commit updated posts.json
+        run: |
+          if ! git diff --quiet posts.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add posts.json
+            git commit -m "chore: update real posts from channels"
+            git push
+          else
+            echo "No new changes"
+          fi
