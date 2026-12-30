@@ -1,0 +1,3261 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0A0A0D" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="format-detection" content="telephone=yes" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" href="icon-192.png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <title>Краснодар | Квартиры Даром — Реальные объекты и цены</title>
+  <meta name="description" content="Краснодар | Квартиры Даром. Помогу купить любой объект недвижимости под ваш бюджет и выгодно продать вашу недвижимость. Все объекты реальны, цены актуальны. Единая лента из Telegram, ВК и MAX без дублей." />
+  <style>
+    :root {
+      --bg: #0A0A0D;
+      --bg-2: #121217;
+      --card: #17171E;
+      --card-2: #1F1F28;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #F7F7FA;
+      --muted: #A1A1B2;
+      --yellow: #FFD600;
+      --yellow-dark: #D9B400;
+      --red: #E61E2A;
+      --red-soft: rgba(230, 30, 42, 0.16);
+      --green: #22C55E;
+      --green-soft: rgba(34, 197, 94, 0.16);
+      --tg: #2AABEE;
+      --tg-soft: rgba(42, 171, 238, 0.16);
+      --vk: #2688EB;
+      --vk-soft: rgba(38, 136, 235, 0.16);
+      --max: #9B5CFF;
+      --max-soft: rgba(155, 92, 255, 0.18);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+      --safe-top: env(safe-area-inset-top, 0px);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    a[href^="tel:"] { pointer-events: auto; cursor: pointer; touch-action: manipulation; position: relative; z-index: 2; }
+    a[href^="tel:"] * { pointer-events: none; }
+    a svg, button svg { pointer-events: none; flex-shrink: 0; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+
+    /* App Container */
+    .app {
+      max-width: 540px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      padding-bottom: calc(84px + var(--safe-bottom));
+      position: relative;
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(10, 10, 13, 0.94);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: calc(10px + var(--safe-top)) 12px 10px;
+    }
+    .header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      flex: 1;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      flex-shrink: 0;
+      box-shadow: 0 0 0 2px var(--yellow), 0 4px 14px rgba(255, 214, 0, 0.25);
+      overflow: hidden;
+      background: #141418;
+    }
+    .brand-logo img, .brand-logo svg { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .brand-text { min-width: 0; flex: 1; }
+    .brand-title {
+      font-weight: 900;
+      font-size: 14.5px;
+      line-height: 1.15;
+      letter-spacing: -0.2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .brand-title span { color: var(--yellow); }
+    .brand-sub {
+      font-size: 10.5px;
+      color: var(--green);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 2px;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .icon-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.12s, background 0.15s;
+      flex-shrink: 0;
+    }
+    .icon-btn:active { transform: scale(0.94); }
+    .call-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      background: var(--yellow);
+      color: #0A0A0D;
+      font-weight: 900;
+      font-size: 13px;
+      padding: 9px 13px;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(255, 214, 0, 0.28);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .call-pill:active { transform: scale(0.96); }
+
+    /* Views */
+    .view { display: none; padding: 14px; animation: fadeIn 0.2s ease; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Hero Banner */
+    .hero {
+      position: relative;
+      border-radius: 20px;
+      padding: 16px;
+      background:
+        radial-gradient(circle at 90% 10%, rgba(255, 214, 0, 0.2), transparent 45%),
+        radial-gradient(circle at 10% 95%, rgba(230, 30, 42, 0.22), transparent 48%),
+        linear-gradient(145deg, #191922, #111116);
+      border: 1px solid rgba(255, 214, 0, 0.22);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .sos-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--red);
+      color: #fff;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 0.4px;
+      padding: 4px 9px;
+      border-radius: 8px;
+      text-transform: uppercase;
+    }
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-soft);
+      padding: 4px 9px;
+      border-radius: 99px;
+    }
+    .live-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--green);
+      animation: pulse 1.6s infinite;
+    }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 900;
+      line-height: 1.2;
+    }
+    .hero h1 .hl {
+      background: var(--yellow);
+      color: #0A0A0D;
+      padding: 1px 7px;
+      border-radius: 6px;
+      display: inline-block;
+      transform: rotate(-1deg);
+    }
+    .hero p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: #D2D2DE;
+    }
+    .hero-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 14px;
+      min-height: 42px;
+      border-radius: 13px;
+      font-weight: 800;
+      font-size: 13.5px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: transform 0.12s, opacity 0.15s;
+      text-align: center;
+      touch-action: manipulation;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn-yellow { background: var(--yellow); color: #0A0A0D; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-max { background: linear-gradient(135deg, #7C3AED, #A855F7); color: #fff; }
+    .btn-tg { background: #229ED9; color: #fff; }
+    .btn-vk { background: #0077FF; color: #fff; }
+    .btn-dark { background: var(--card-2); color: var(--text); border-color: var(--border-strong); }
+    .btn-ghost { background: transparent; color: var(--muted); border-color: var(--border); }
+    .btn-sm { padding: 8px 11px; min-height: 36px; font-size: 12.5px; border-radius: 10px; }
+    .btn-full { width: 100%; }
+
+    /* Anti-Duplicate Banner */
+    .dedup-bar {
+      background: linear-gradient(135deg, rgba(34, 197, 94, 0.12), rgba(155, 92, 255, 0.1));
+      border: 1px solid rgba(34, 197, 94, 0.28);
+      border-radius: 16px;
+      padding: 11px 13px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .dedup-bar.off {
+      background: rgba(255, 255, 255, 0.04);
+      border-color: var(--border);
+    }
+    .dedup-info { min-width: 0; }
+    .dedup-title {
+      font-size: 13px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .dedup-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .dedup-sub strong { color: var(--yellow); }
+
+    /* Toggle Switch */
+    .switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider {
+      position: absolute; inset: 0;
+      background: #2C2C38;
+      border-radius: 99px;
+      cursor: pointer;
+      transition: 0.2s;
+      border: 1px solid var(--border-strong);
+    }
+    .slider:before {
+      content: "";
+      position: absolute;
+      width: 20px; height: 20px;
+      left: 2px; top: 2px;
+      background: #fff;
+      border-radius: 50%;
+      transition: 0.2s;
+    }
+    .switch input:checked + .slider { background: var(--green); border-color: var(--green); }
+    .switch input:checked + .slider:before { transform: translateX(20px); }
+
+    /* Source Filter Chips */
+    .section-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+      font-weight: 700;
+      margin: 0 0 7px 2px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .chips-scroll {
+      display: flex;
+      gap: 7px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: #D7D7E3;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s;
+    }
+    .chip .cnt {
+      font-size: 11px;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+    }
+    .chip.active { background: var(--yellow); color: #0A0A0D; border-color: var(--yellow); }
+    .chip.active .cnt { background: rgba(0,0,0,0.16); color: #0A0A0D; }
+    .chip.src-tg.active { background: var(--tg); color: #fff; border-color: var(--tg); }
+    .chip.src-vk.active { background: var(--vk); color: #fff; border-color: var(--vk); }
+    .chip.src-max.active { background: var(--max); color: #fff; border-color: var(--max); }
+    .chip.src-tg.active .cnt, .chip.src-vk.active .cnt, .chip.src-max.active .cnt { background: rgba(0,0,0,0.22); color: #fff; }
+
+    /* Search & Sort */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-box { flex: 1; position: relative; }
+    .search-box input {
+      width: 100%;
+      padding: 11px 12px 11px 36px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 14px;
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--yellow); }
+    .search-box svg {
+      position: absolute;
+      left: 11px; top: 50%;
+      transform: translateY(-50%);
+      color: var(--muted);
+      pointer-events: none;
+    }
+    .sort-select {
+      padding: 10px 10px;
+      border-radius: 13px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 12.5px;
+      font-weight: 700;
+      outline: none;
+      max-width: 145px;
+    }
+
+    /* Feed Status Strip */
+    .sync-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 13px;
+      padding: 8px 11px;
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .sync-strip-left {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+    .sync-strip-left span {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sync-btn {
+      background: rgba(255, 214, 0, 0.14);
+      color: var(--yellow);
+      border: 1px solid rgba(255, 214, 0, 0.35);
+      border-radius: 9px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .sync-btn.spinning svg { animation: spin 0.9s linear infinite; }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+
+    /* Listing Cards */
+    .cards { display: flex; flex-direction: column; gap: 14px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+    }
+    .card-media {
+      position: relative;
+      height: 205px;
+      background: #1B1B24;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .card-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .media-badges-top {
+      position: absolute;
+      top: 10px; left: 10px; right: 52px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 800;
+      backdrop-filter: blur(8px);
+    }
+    .badge-sos { background: rgba(230, 30, 42, 0.94); color: #fff; }
+    .badge-real { background: rgba(16, 185, 129, 0.92); color: #052214; }
+    .badge-rent { background: rgba(155, 92, 255, 0.92); color: #fff; }
+    .badge-merged { background: rgba(10, 10, 13, 0.85); color: var(--yellow); border: 1px solid rgba(255, 214, 0, 0.45); }
+    .fav-btn {
+      position: absolute;
+      top: 10px; right: 10px;
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.18);
+      background: rgba(10, 10, 13, 0.72);
+      backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .fav-btn.active { background: var(--red); border-color: var(--red); }
+    .price-tag {
+      position: absolute;
+      bottom: 10px; left: 10px;
+      background: rgba(10, 10, 13, 0.88);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 214, 0, 0.45);
+      padding: 6px 11px;
+      border-radius: 11px;
+    }
+    .price-tag.ask { border-color: rgba(255, 255, 255, 0.25); }
+    .price-main { font-size: 18px; font-weight: 900; color: var(--yellow); line-height: 1.1; }
+    .price-tag.ask .price-main { font-size: 14px; color: #F1F1F7; }
+    .price-sqm { font-size: 11px; color: #D4D4E0; margin-top: 1px; }
+    .photo-count {
+      position: absolute;
+      bottom: 10px; right: 10px;
+      background: rgba(10, 10, 13, 0.78);
+      padding: 4px 8px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* Source Attribution Strip inside Card */
+    .source-strip {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 9px 13px;
+      background: rgba(255, 255, 255, 0.025);
+      border-bottom: 1px solid var(--border);
+    }
+    .source-label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      margin-right: 2px;
+    }
+    .src-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 8px;
+      border-radius: 7px;
+      font-size: 11px;
+      font-weight: 800;
+      border: 1px solid transparent;
+    }
+    .src-pill.tg { background: var(--tg-soft); color: #67CAFF; border-color: rgba(42,171,238,0.3); }
+    .src-pill.vk { background: var(--vk-soft); color: #6CB6FF; border-color: rgba(38,136,235,0.3); }
+    .src-pill.max { background: var(--max-soft); color: #C9A6FF; border-color: rgba(155,92,255,0.32); }
+    .src-date { margin-left: auto; font-size: 11px; color: var(--muted); }
+
+    .card-body { padding: 12px 13px 13px; }
+    .card-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 6px;
+      line-height: 1.25;
+      cursor: pointer;
+    }
+    .card-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 9px;
+    }
+    .meta-tag {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #D4D4E2;
+      background: var(--card-2);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.42;
+      margin: 0 0 12px;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 7px;
+    }
+
+    /* Forms & Panels */
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .panel h2 { margin: 0 0 6px; font-size: 18px; font-weight: 900; }
+    .panel p.sub { margin: 0 0 14px; font-size: 13px; color: var(--muted); line-height: 1.45; }
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #D4D4E0;
+      margin-bottom: 5px;
+    }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-2);
+      font-size: 14px;
+      outline: none;
+    }
+    .field input:focus, .field select:focus, .field textarea:focus { border-color: var(--yellow); }
+    .field textarea { min-height: 88px; resize: vertical; }
+    .pw-wrap { position: relative; display: flex; align-items: center; }
+    .pw-wrap input { padding-right: 46px; }
+    .pw-toggle {
+      position: absolute;
+      right: 6px;
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+    /* Contact Cards */
+    .contact-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px;
+      border-radius: 14px;
+      background: var(--bg-2);
+      border: 1px solid var(--border);
+      margin-bottom: 9px;
+    }
+    .contact-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+    .contact-icon {
+      width: 42px; height: 42px;
+      border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+      font-weight: 900;
+    }
+    .contact-title { font-size: 14px; font-weight: 800; }
+    .contact-sub { font-size: 12px; color: var(--muted); margin-top: 2px; word-break: break-word; }
+
+    /* Big phone display in Call Fallback Modal */
+    .phone-hero-box {
+      background: var(--card);
+      border: 1px solid rgba(255, 214, 0, 0.4);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .phone-hero-num {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--yellow);
+      letter-spacing: 0.4px;
+      user-select: all;
+      -webkit-user-select: all;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 540px;
+      z-index: 45;
+      background: rgba(14, 14, 19, 0.96);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px calc(8px + var(--safe-bottom));
+    }
+    .nav-item {
+      background: none;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 5px 2px;
+      cursor: pointer;
+      position: relative;
+    }
+    .nav-item.active { color: var(--yellow); }
+    .nav-badge {
+      position: absolute;
+      top: 1px;
+      right: calc(50% - 18px);
+      background: var(--red);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      min-width: 16px;
+      height: 16px;
+      border-radius: 99px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 4px;
+    }
+
+    /* Modals / Bottom Sheets */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      background: var(--bg-2);
+      border-top-left-radius: 24px;
+      border-top-right-radius: 24px;
+      border: 1px solid var(--border-strong);
+      border-bottom: none;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp { from { transform: translateY(30px); opacity: 0.4; } to { transform: translateY(0); opacity: 1; } }
+    .modal-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-2);
+    }
+    .modal-header h3 { margin: 0; font-size: 16px; font-weight: 900; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .modal-body {
+      overflow-y: auto;
+      padding: 14px 16px 24px;
+      flex: 1;
+    }
+    .modal-footer {
+      padding: 10px 14px calc(12px + var(--safe-bottom));
+      border-top: 1px solid var(--border);
+      background: var(--bg-2);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Gallery inside detail modal */
+    .gallery-wrap {
+      position: relative;
+      border-radius: 16px;
+      overflow: hidden;
+      height: 230px;
+      background: #1A1A24;
+      margin-bottom: 12px;
+    }
+    .gallery-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-thumbs {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      margin-bottom: 12px;
+    }
+    .gallery-thumbs img {
+      width: 58px; height: 44px;
+      object-fit: cover;
+      border-radius: 8px;
+      opacity: 0.6;
+      cursor: pointer;
+      border: 2px solid transparent;
+    }
+    .gallery-thumbs img.active { opacity: 1; border-color: var(--yellow); }
+
+    /* Specs Grid */
+    .specs-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .spec-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 11px;
+    }
+    .spec-box .k { font-size: 11px; color: var(--muted); }
+    .spec-box .v { font-size: 14px; font-weight: 800; margin-top: 2px; }
+
+    /* Mortgage Calc */
+    .calc-box {
+      background: var(--card);
+      border: 1px solid rgba(255, 214, 0, 0.25);
+      border-radius: 16px;
+      padding: 13px;
+      margin-top: 14px;
+    }
+    .calc-res {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .calc-pay { font-size: 20px; font-weight: 900; color: var(--yellow); }
+    .range-row { margin-bottom: 10px; }
+    .range-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px; color: #D4D4E0; }
+    .range-row input[type=range] { width: 100%; accent-color: var(--yellow); }
+
+    /* Admin Tabs */
+    .admin-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .admin-tab {
+      padding: 8px 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-size: 11.5px;
+      font-weight: 800;
+      color: var(--muted);
+      cursor: pointer;
+      text-align: center;
+    }
+    .admin-tab.active { background: var(--yellow); color: #0A0A0D; border-color: var(--yellow); }
+    .admin-pane { display: none; }
+    .admin-pane.active { display: block; }
+
+    .log-box {
+      background: #09090C;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      line-height: 1.45;
+      color: #C4F0D0;
+      max-height: 170px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      margin-top: 10px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(68px + var(--safe-top));
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      background: #1D1D26;
+      color: #fff;
+      border: 1px solid var(--yellow);
+      padding: 10px 15px;
+      border-radius: 13px;
+      font-size: 13px;
+      font-weight: 700;
+      z-index: 120;
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.22s;
+      max-width: 90vw;
+      text-align: center;
+      box-shadow: 0 8px 28px rgba(0,0,0,0.5);
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    .empty-state {
+      text-align: center;
+      padding: 26px 18px;
+      color: var(--muted);
+      background: var(--card);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius);
+    }
+    .empty-state h3 { color: var(--text); margin: 0 0 8px; font-size: 17px; font-weight: 900; }
+    .channel-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      margin: 12px 0;
+    }
+    .small-note { font-size: 11.5px; color: var(--muted); line-height: 1.4; }
+    .divider { height: 1px; background: var(--border); margin: 14px 0; }
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-row">
+      <div class="brand" onclick="switchView('catalog')">
+        <div class="brand-logo" aria-hidden="true">
+          <img src="icon-192.png" alt="Квартиры Даром" onerror="this.onerror=null;this.style.display='none';this.nextElementSibling.style.display='block';" />
+          <svg viewBox="0 0 100 100" width="42" height="42" style="display:none;">
+            <circle cx="50" cy="50" r="50" fill="#141418"/>
+            <circle cx="50" cy="50" r="46" fill="none" stroke="#FFD600" stroke-width="4"/>
+            <rect x="6" y="18" width="88" height="24" rx="5" fill="#FFD600" transform="rotate(-4 50 30)"/>
+            <text x="50" y="34" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="13.5" font-weight="900" fill="#0A0A0D" transform="rotate(-4 50 30)">КВАРТИРЫ</text>
+            <text x="50" y="59" text-anchor="middle" font-family="Arial Black, sans-serif" font-size="18.5" font-weight="900" fill="#FFFFFF">ДАРОМ</text>
+            <rect x="16" y="65" width="68" height="17" rx="4" fill="#E61E2A" transform="rotate(-3 50 73)"/>
+            <text x="50" y="77" text-anchor="middle" font-family="Arial, sans-serif" font-size="9" font-weight="800" fill="#FFFFFF" transform="rotate(-3 50 73)">КРАСНОДАР</text>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Краснодар | <span>Квартиры Даром</span></div>
+          <div class="brand-sub">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            Все объекты реальны • цены актуальны
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button class="icon-btn" onclick="openAdminGate()" title="Панель владельца и синхронизация" aria-label="Панель владельца">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#E5E5F0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+          </svg>
+        </button>
+        <a id="headerCallBtn" href="tel:+79182492652" class="call-pill" aria-label="Позвонить">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Вызов
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- VIEW 1: CATALOG -->
+  <main id="view-catalog" class="view active">
+    <section class="hero">
+      <div class="hero-top">
+        <span class="sos-badge">SOS • РЕАЛЬНЫЕ ОБЪЕКТЫ</span>
+        <span class="live-pill"><span class="live-dot"></span> TG + ВК + MAX без дублей</span>
+      </div>
+      <h1>Помогу купить <span class="hl">под ваш бюджет</span> и продать выгодно</h1>
+      <p>Единая лента проверенных публикаций Краснодара из Telegram, ВКонтакте и MAX. Выдуманных цен нет — одинаковые посты склеиваются автоматически.</p>
+      <div class="hero-btns">
+        <a id="heroCallBtn" href="tel:+79182492652" class="btn btn-yellow">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          Вызов
+        </a>
+        <button class="btn btn-max" onclick="openMaxModal()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          Написать в MAX
+        </button>
+      </div>
+    </section>
+
+    <!-- Live Sync Strip -->
+    <div class="sync-strip">
+      <div class="sync-strip-left">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFD600" stroke-width="2.2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>
+        <span id="syncStatusText">Источники: TG @firstprices • ВК • MAX</span>
+      </div>
+      <button id="quickSyncBtn" class="sync-btn" onclick="syncAllSources(true)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+        Обновить
+      </button>
+    </div>
+
+    <!-- Anti-Duplicate Filter Control -->
+    <div id="dedupBar" class="dedup-bar">
+      <div class="dedup-info">
+        <div class="dedup-title">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#22C55E" stroke-width="2.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+          <span>Анти-дубль: <span id="dedupStateLabel">ВКЛ</span></span>
+        </div>
+        <div class="dedup-sub" id="dedupStatsText">Склеиваем одинаковые посты из TG, ВК и MAX</div>
+      </div>
+      <label class="switch" title="Включить или выключить фильтр одинаковых постов">
+        <input type="checkbox" id="dedupToggle" checked onchange="toggleDedup(this.checked)" />
+        <span class="slider"></span>
+      </label>
+    </div>
+
+    <!-- Source Filter -->
+    <div class="section-label">
+      <span>Источник публикации</span>
+      <span id="totalShownBadge">0 объектов</span>
+    </div>
+    <div class="chips-scroll" id="sourceChips"></div>
+
+    <!-- Search & Sort -->
+    <div class="search-row">
+      <div class="search-box">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        <input type="search" id="searchInput" placeholder="Район, ЖК, цена, комнаты..." oninput="renderCatalog()" />
+      </div>
+      <select class="sort-select" id="sortSelect" onchange="renderCatalog()">
+        <option value="new">Сначала новые</option>
+        <option value="cheap">Дешевле</option>
+        <option value="exp">Дороже</option>
+        <option value="area">По площади</option>
+      </select>
+    </div>
+
+    <!-- Type Filter -->
+    <div class="chips-scroll" id="typeChips"></div>
+
+    <!-- Listings -->
+    <div id="catalogList" class="cards"></div>
+  </main>
+
+  <!-- VIEW 2: BUY REQUEST -->
+  <section id="view-buy" class="view">
+    <div class="panel">
+      <span class="sos-badge" style="margin-bottom:8px;">ПОДБОР ПОД БЮДЖЕТ</span>
+      <h2>Подберём квартиру в Краснодаре</h2>
+      <p class="sub">Оставьте параметры — найдём реальные варианты по лучшей цене, включая закрытые предложения до публикации в группах.</p>
+      <form id="buyForm" onsubmit="submitLead(event, 'Подбор недвижимости')">
+        <div class="field">
+          <label>Что ищете?</label>
+          <select id="buyType">
+            <option>Студия</option>
+            <option selected>1-комнатная квартира</option>
+            <option>2-комнатная / Евро-2</option>
+            <option>3-комнатная и больше</option>
+            <option>Дом / Таунхаус / Участок</option>
+            <option>Коммерция</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Бюджет до (₽)</label>
+            <input type="text" id="buyBudget" placeholder="Укажите сумму" required />
+          </div>
+          <div class="field">
+            <label>Способ оплаты</label>
+            <select id="buyPayment">
+              <option>Наличные</option>
+              <option>Семейная ипотека</option>
+              <option>Стандартная ипотека</option>
+              <option>Рассрочка / Мат.капитал</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label>Желаемый район / ЖК</label>
+          <input type="text" id="buyDistrict" placeholder="Любимово, Губернский, Панорама, ФМР..." />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Ваше имя</label>
+            <input type="text" id="buyName" placeholder="Имя" required />
+          </div>
+          <div class="field">
+            <label>Телефон</label>
+            <input type="tel" id="buyPhone" placeholder="+7 (___) ___-__-__" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Пожелания (ремонт, этаж, школа рядом)</label>
+          <textarea id="buyNote" placeholder="Напишите, что для вас важно..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-yellow btn-full">Отправить заявку на подбор</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VIEW 3: SELL REQUEST -->
+  <section id="view-sell" class="view">
+    <div class="panel">
+      <span class="badge badge-real" style="margin-bottom:8px;">ВЫГОДНАЯ ПРОДАЖА</span>
+      <h2>Продать вашу недвижимость</h2>
+      <p class="sub">Оценим объект по реальному рынку Краснодара и разместим сразу в наших каналах Telegram, ВКонтакте и MAX.</p>
+      <form id="sellForm" onsubmit="submitLead(event, 'Продажа объекта')">
+        <div class="field">
+          <label>Тип объекта</label>
+          <select id="sellType">
+            <option>Квартира</option>
+            <option>Студия</option>
+            <option>Дом / Коттедж</option>
+            <option>Земельный участок</option>
+            <option>Коммерческое помещение</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Адрес / ЖК / Район</label>
+            <input type="text" id="sellAddress" placeholder="ЖК, улица..." required />
+          </div>
+          <div class="field">
+            <label>Площадь (м²)</label>
+            <input type="text" id="sellArea" placeholder="м²" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Желаемая цена (₽)</label>
+            <input type="text" id="sellPrice" placeholder="Сумма в ₽" required />
+          </div>
+          <div class="field">
+            <label>Ваш телефон</label>
+            <input type="tel" id="sellPhone" placeholder="+7 (___) ___-__-__" required />
+          </div>
+        </div>
+        <div class="field">
+          <label>Детали (ремонт, обременения, собственник)</label>
+          <textarea id="sellNote" placeholder="Собственник, 1 взрослый, ремонт, мебель остаётся..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-red btn-full">Оставить заявку на продажу</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- VIEW 4: FAVORITES -->
+  <section id="view-favs" class="view">
+    <div class="section-label" style="margin-bottom:10px;">
+      <span>Сохранённые объекты</span>
+      <span id="favCountLabel">0</span>
+    </div>
+    <div id="favList" class="cards"></div>
+  </section>
+
+  <!-- VIEW 5: CONTACTS -->
+  <section id="view-contacts" class="view">
+    <div class="panel">
+      <h2>Краснодар | Квартиры Даром</h2>
+      <p class="sub">✅ Помогу купить любой объект недвижимости под ваш бюджет, а также помогу продать вашу недвижимость ВЫГОДНО.<br>‼️ Все объекты реальны, а цены актуальны ‼️</p>
+
+      <!-- Phone -->
+      <a id="contactCallLink" href="tel:+79182492652" class="contact-item">
+        <div class="contact-left">
+          <div class="contact-icon" style="background:rgba(255,214,0,0.16); color:var(--yellow);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </div>
+          <div>
+            <div class="contact-title" id="contactPhoneDisplay">+7 (918) 249-26-52</div>
+            <div class="contact-sub">Нажмите, чтобы позвонить сразу</div>
+          </div>
+        </div>
+        <span class="btn btn-yellow btn-sm">Вызов</span>
+      </a>
+
+      <!-- MAX -->
+      <div class="contact-item" onclick="openMaxModal()" style="cursor:pointer;">
+        <div class="contact-left">
+          <div class="contact-icon" style="background:var(--max-soft); color:#C9A6FF; font-size:13px;">MAX</div>
+          <div>
+            <div class="contact-title">Мессенджер и канал MAX</div>
+            <div class="contact-sub" id="contactMaxSub">По номеру +7 (918) 249-26-52</div>
+          </div>
+        </div>
+        <span class="btn btn-max btn-sm">Открыть</span>
+      </div>
+
+      <!-- Telegram -->
+      <a id="contactTgLink" href="https://t.me/firstprices" target="_blank" rel="noopener" class="contact-item">
+        <div class="contact-left">
+          <div class="contact-icon" style="background:var(--tg-soft); color:#67CAFF; font-size:13px;">TG</div>
+          <div>
+            <div class="contact-title">Канал в Telegram</div>
+            <div class="contact-sub">t.me/firstprices</div>
+          </div>
+        </div>
+        <span class="btn btn-tg btn-sm">Перейти</span>
+      </a>
+
+      <!-- VK -->
+      <a id="contactVkLink" href="https://vk.ru/club244465560" target="_blank" rel="noopener" class="contact-item">
+        <div class="contact-left">
+          <div class="contact-icon" style="background:var(--vk-soft); color:#6CB6FF; font-size:13px;">ВК</div>
+          <div>
+            <div class="contact-title">Сообщество ВКонтакте</div>
+            <div class="contact-sub">vk.ru/club244465560</div>
+          </div>
+        </div>
+        <span class="btn btn-vk btn-sm">Перейти</span>
+      </a>
+
+      <!-- Office -->
+      <div class="contact-item">
+        <div class="contact-left">
+          <div class="contact-icon" style="background:var(--red-soft); color:#FF5E68;">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          </div>
+          <div>
+            <div class="contact-title">ТЦ Любимово, Краснодар</div>
+            <div class="contact-sub">Встречи и консультации по записи</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="divider"></div>
+      <button class="btn btn-ghost btn-full btn-sm" onclick="openAdminGate()">
+        ⚙️ Панель владельца (синхронизация TG / ВК / MAX и экспорт)
+      </button>
+    </div>
+  </section>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Основная навигация">
+    <button class="nav-item active" data-view="catalog" onclick="switchView('catalog')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Объекты</span>
+    </button>
+    <button class="nav-item" data-view="buy" onclick="switchView('buy')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      <span>Подбор</span>
+    </button>
+    <button class="nav-item" data-view="sell" onclick="switchView('sell')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      <span>Продать</span>
+    </button>
+    <button class="nav-item" data-view="favs" onclick="switchView('favs')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+      <span>Избранное</span>
+      <span id="navFavBadge" class="nav-badge" style="display:none;">0</span>
+    </button>
+    <button class="nav-item" data-view="contacts" onclick="switchView('contacts')">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+      <span>Контакты</span>
+    </button>
+  </nav>
+</div>
+
+<!-- DETAIL MODAL -->
+<div id="detailModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('detailModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="detailHeaderTitle">Объект</h3>
+      <button class="icon-btn" onclick="closeModal('detailModal')" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body" id="detailBody"></div>
+    <div class="modal-footer" id="detailFooter"></div>
+  </div>
+</div>
+
+<!-- CALL FALLBACK MODAL (если встроенный браузер или ПК заблокировал tel:) -->
+<div id="callModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('callModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Вызов по номеру</h3>
+      <button class="icon-btn" onclick="closeModal('callModal')" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="phone-hero-box">
+        <div class="small-note" style="margin-bottom:4px;">Краснодар | Квартиры Даром</div>
+        <div class="phone-hero-num" id="callModalNumber">+7 (918) 249-26-52</div>
+      </div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <a id="callModalTelPlus" href="tel:+79182492652" target="_top" data-direct-fallback="1" class="btn btn-yellow">📞 Открыть (+7)</a>
+        <a id="callModalTelEight" href="tel:89182492652" target="_top" data-direct-fallback="1" class="btn btn-dark">Набрать через 8</a>
+      </div>
+      <button class="btn btn-dark btn-full" style="margin-bottom:10px;" onclick="copyCallModalNumber()">📋 Скопировать номер</button>
+      <div class="grid-2">
+        <button class="btn btn-max btn-sm" onclick="closeModal('callModal'); openMaxModal();">💬 Написать в MAX</button>
+        <a id="callModalTg" href="https://t.me/firstprices" target="_blank" rel="noopener" class="btn btn-tg btn-sm">✈ Telegram</a>
+      </div>
+      <p class="small-note" style="margin:12px 0 0; text-align:center;">
+        Если страница открыта внутри ВКонтакте, Telegram или предпросмотра, встроенный браузер может ограничивать прямой звонок — нажмите «Скопировать номер» или откройте сайт в обычном браузере (Chrome / Safari).
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- MAX SHEET MODAL -->
+<div id="maxModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('maxModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Связаться в MAX</h3>
+      <button class="icon-btn" onclick="closeModal('maxModal')" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="small-note" id="maxModalContext" style="margin-top:0; font-size:13px; color:#D8D8E4;">
+        Номер телефона <strong style="color:var(--yellow);">+7 (918) 249-26-52</strong> скопирован — вставьте его в поиск MAX или перейдите по прямой ссылке ниже.
+      </p>
+      <div id="maxDirectChannelWrap" style="margin-bottom:10px;"></div>
+      <div class="grid-2" style="margin-bottom:10px;">
+        <a id="maxOpenWebBtn" href="https://web.max.ru/" target="_blank" rel="noopener" class="btn btn-max">Открыть MAX</a>
+        <button class="btn btn-dark" onclick="copyPhoneAndNotify()">Скопировать номер</button>
+      </div>
+      <a id="maxFallbackCall" href="tel:+79182492652" class="btn btn-yellow btn-full">📞 Вызов +7 (918) 249-26-52</a>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN MODAL -->
+<div id="adminModal" class="modal-backdrop" onclick="if(event.target===this) closeModal('adminModal')">
+  <div class="modal">
+    <div class="modal-header">
+      <h3>Панель владельца</h3>
+      <button class="icon-btn" onclick="closeModal('adminModal')" aria-label="Закрыть">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Password Gate -->
+      <div id="adminPinGate">
+        <p class="small-note" style="margin-top:0; font-size:13px;">Введите пароль администратора для управления объектами, синхронизацией и настройками.</p>
+        <div class="field">
+          <div class="pw-wrap">
+            <input type="password" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" autocomplete="current-password" id="adminPinInput" placeholder="Пароль администратора" onkeydown="if(event.key==='Enter') unlockAdmin()" />
+            <button type="button" class="pw-toggle" onclick="toggleAdminPasswordVis()" aria-label="Показать или скрыть пароль" id="pwToggleBtn">👁</button>
+          </div>
+        </div>
+        <button class="btn btn-yellow btn-full" id="adminLoginBtn" onclick="unlockAdmin()">Войти</button>
+        <p class="small-note" id="adminLockMsg" style="color:#FF6B73; margin:8px 0 0; display:none;"></p>
+      </div>
+
+      <!-- Admin Content -->
+      <div id="adminContent" style="display:none;">
+        <div class="admin-tabs">
+          <button class="admin-tab active" data-tab="sync" onclick="switchAdminTab('sync', this)">Синхр.</button>
+          <button class="admin-tab" data-tab="add" onclick="switchAdminTab('add', this)">Объекты</button>
+          <button class="admin-tab" data-tab="leads" onclick="switchAdminTab('leads', this)">Заявки</button>
+          <button class="admin-tab" data-tab="settings" onclick="switchAdminTab('settings', this)">Настройки</button>
+        </div>
+
+        <!-- TAB 1: SYNC & IMPORT -->
+        <div id="admin-pane-sync" class="admin-pane active">
+          <div class="panel" style="padding:12px; margin-bottom:12px;">
+            <div style="font-weight:800; font-size:14px; margin-bottom:6px;">Загрузка реальных постов из групп</div>
+            <p class="small-note" style="margin:0 0 10px;">
+              <strong>Telegram (@firstprices):</strong> подтягивается напрямую с публичной ленты канала (а также из <code>posts.json</code> при работе GitHub Actions).<br>
+              <strong>ВКонтакте (club244465560):</strong> вставьте сервисный ключ ВК во вкладке «Настройки» или в GitHub Secrets (<code>VK_TOKEN</code>).<br>
+              <strong>MAX:</strong> подключите JSON-ленту или используйте «Быстрый импорт» ниже.<br>
+              <strong style="color:var(--green);">Парсер цен</strong> игнорирует телефоны, маткапитал, первый взнос и лимиты ипотеки — если цена не указана, ставится «Цена по запросу».
+            </p>
+            <div class="grid-2" style="margin-bottom:8px;">
+              <button class="btn btn-yellow btn-sm" onclick="syncAllSources(true)">🔄 Подтянуть сейчас</button>
+              <button class="btn btn-dark btn-sm" onclick="reparseAllPrices()">🧮 Пересчитать цены</button>
+            </div>
+            <button class="btn btn-ghost btn-full btn-sm" onclick="clearAllPostsConfirm()">🗑 Очистить локальную базу</button>
+            <div id="syncLog" class="log-box">Готово к синхронизации реальных постов.</div>
+          </div>
+
+          <div class="panel" style="padding:12px; margin-bottom:12px;">
+            <div style="font-weight:800; font-size:14px; margin-bottom:6px;">Быстрый импорт постов (MAX / ВК / TG)</div>
+            <p class="small-note" style="margin:0 0 8px;">Вставьте текст одного или нескольких постов (разделите строкой <code>---</code>). Цена, площадь, этаж, район и тип распознаются автоматически; дубли склеятся сами.</p>
+            <div class="grid-2">
+              <div class="field">
+                <label>Из какой группы</label>
+                <select id="importSource">
+                  <option value="max">MAX • Квартиры Даром</option>
+                  <option value="vk">ВКонтакте • club244465560</option>
+                  <option value="tg">Telegram • @firstprices</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Ссылка на пост (необязат.)</label>
+                <input type="url" id="importUrl" placeholder="https://..." />
+              </div>
+            </div>
+            <div class="field">
+              <label>Текст поста(ов)</label>
+              <textarea id="importText" placeholder="Вставьте реальный текст публикации..."></textarea>
+            </div>
+            <button class="btn btn-max btn-full btn-sm" onclick="runSmartImport()">Распознать и добавить без дублей</button>
+          </div>
+
+          <div class="grid-2" style="margin-bottom:8px;">
+            <button class="btn btn-yellow btn-sm" onclick="exportStandaloneHtml()">⬇️ Скачать index.html</button>
+            <button class="btn btn-dark btn-sm" onclick="exportPostsJson()">⬇️ Скачать posts.json</button>
+          </div>
+          <label style="display:flex; align-items:center; gap:8px; font-size:11.5px; color:var(--muted); margin-bottom:6px; cursor:pointer;">
+            <input type="checkbox" id="exportIncludeVkToken" />
+            Включить сервисный ключ ВК в скачанный <code>index.html</code> (не ставьте для публичного GitHub!)
+          </label>
+          <p class="small-note" style="margin:0; text-align:center;">Для обновления опубликованного сайта замените <code>posts.json</code> или <code>index.html</code> в репозитории GitHub.</p>
+        </div>
+
+        <!-- TAB 2: ADD / EDIT / MANAGE -->
+        <div id="admin-pane-add" class="admin-pane">
+          <div class="panel" style="padding:12px;">
+            <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:8px;">
+              <div style="font-weight:800; font-size:14px;" id="manualFormTitle">Добавить реальный объект</div>
+              <button class="btn btn-ghost btn-sm" id="cancelEditBtn" style="display:none; padding:4px 8px; min-height:28px;" onclick="resetManualForm()">Отмена</button>
+            </div>
+            <input type="hidden" id="editPostId" value="" />
+            <div class="field">
+              <label>Заголовок</label>
+              <input id="mTitle" placeholder="Например: 1-к квартира 39 м², ЖК Любимово" />
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Цена (₽, 0 = по запросу)</label>
+                <input id="mPrice" type="number" min="0" placeholder="Только реальная цена" />
+              </div>
+              <div class="field">
+                <label>Площадь (м²)</label>
+                <input id="mArea" type="number" step="0.1" min="0" placeholder="м²" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Тип</label>
+                <select id="mType">
+                  <option value="Студия">Студия</option>
+                  <option value="1-к">1-к</option>
+                  <option value="2-к">2-к</option>
+                  <option value="3-к+">3-к+</option>
+                  <option value="Дома/Участки">Дома/Участки</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Этаж</label>
+                <input id="mFloor" placeholder="Например: 8/18" />
+              </div>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>Район / ЖК</label>
+                <input id="mDistrict" placeholder="ЖК / район" />
+              </div>
+              <div class="field">
+                <label>Источник</label>
+                <select id="mSource">
+                  <option value="tg">Telegram • @firstprices</option>
+                  <option value="vk">ВКонтакте • club244465560</option>
+                  <option value="max">MAX • Квартиры Даром</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <label>Ссылка на пост (необязат.)</label>
+              <input id="mUrl" type="url" placeholder="https://..." />
+            </div>
+            <label style="display:flex; align-items:center; gap:8px; font-size:12.5px; color:#D4D4E0; margin-bottom:10px; cursor:pointer;">
+              <input type="checkbox" id="mIsRent" />
+              Это аренда (цена отображается в ₽/мес)
+            </label>
+            <div class="field">
+              <label>Фото из галереи (сжимаются автоматически, добавляются к текущим)</label>
+              <input id="mPhotos" type="file" accept="image/*" multiple />
+            </div>
+            <div class="field">
+              <label>Описание</label>
+              <textarea id="mDesc" placeholder="Реальные условия, ремонт, документы..."></textarea>
+            </div>
+            <button class="btn btn-yellow btn-full btn-sm" id="manualSaveBtn" onclick="saveManualPost()">Сохранить объект</button>
+          </div>
+
+          <div class="section-label"><span>Все загруженные публикации (сырые)</span><span id="rawCountAdmin">0</span></div>
+          <div id="adminPostsList"></div>
+        </div>
+
+        <!-- TAB 3: LEADS -->
+        <div id="admin-pane-leads" class="admin-pane">
+          <div class="section-label"><span>Заявки с сайта</span><span id="leadsCountAdmin">0</span></div>
+          <div id="adminLeadsList"></div>
+        </div>
+
+        <!-- TAB 4: SETTINGS -->
+        <div id="admin-pane-settings" class="admin-pane">
+          <div class="field">
+            <label>Телефон для вызова и MAX</label>
+            <input id="sPhone" placeholder="+7 (918) 249-26-52" />
+          </div>
+          <div class="field">
+            <label>Полная ссылка на канал/чат MAX</label>
+            <input id="sMaxUrl" placeholder="https://max.ru/join/..." />
+          </div>
+          <div class="field">
+            <label>Telegram канал (username без @)</label>
+            <input id="sTgChannel" placeholder="firstprices" />
+          </div>
+          <div class="field">
+            <label>ВКонтакте ID группы (число)</label>
+            <input id="sVkGroup" placeholder="244465560" />
+          </div>
+          <div class="field">
+            <label>Сервисный ключ доступа ВК (для автозагрузки постов из ВК)</label>
+            <input id="sVkToken" type="password" autocomplete="off" placeholder="vk1.a... (храните лучше в GitHub Secrets)" />
+          </div>
+          <div class="field">
+            <label>URL JSON-ленты для MAX (необязательно)</label>
+            <input id="sMaxFeedUrl" placeholder="https://.../max-posts.json" />
+          </div>
+          <div class="field">
+            <label>Порог анти-дубля (%)</label>
+            <input id="sDedupThreshold" type="number" min="40" max="90" />
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Новый пароль (оставьте пустым — не менять)</label>
+              <input id="sNewPass" type="password" inputmode="text" autocapitalize="off" autocomplete="new-password" placeholder="Новый пароль" />
+            </div>
+            <div class="field">
+              <label>Повтор нового пароля</label>
+              <input id="sNewPass2" type="password" inputmode="text" autocapitalize="off" autocomplete="new-password" placeholder="Повтор" />
+            </div>
+          </div>
+          <div class="field" style="display:flex; align-items:center; justify-content:space-between; background:var(--card); padding:10px 12px; border-radius:12px;">
+            <span style="font-size:12.5px; font-weight:700;">Автообновление из TG / posts.json при открытии</span>
+            <label class="switch">
+              <input type="checkbox" id="sAutoSync" />
+              <span class="slider"></span>
+            </label>
+          </div>
+          <button class="btn btn-yellow btn-full" onclick="saveSettings()">Сохранить настройки</button>
+          <div class="divider"></div>
+          <div class="grid-2">
+            <button class="btn btn-dark btn-sm" onclick="exportStandaloneHtml()">⬇️ Скачать index.html</button>
+            <button class="btn btn-dark btn-sm" onclick="exportPostsJson()">⬇️ Скачать posts.json</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+<script id="appScript">
+/* =========================================================
+   ВСТРОЕННАЯ БАЗА И НАСТРОЙКИ (ОБНОВЛЯЕТСЯ ПРИ ЭКСПОРТЕ)
+   ========================================================= */
+/*__EMBEDDED_STATE_START__*/
+const EMBEDDED_CONFIG = {
+  phoneRaw: "+79182492652",
+  phoneDisplay: "+7 (918) 249-26-52",
+  office: "ТЦ Любимово, Краснодар",
+  tgChannel: "firstprices",
+  vkGroupId: "244465560",
+  vkUrl: "https://vk.ru/club244465560",
+  vkToken: "",
+  maxUrl: "",
+  maxFeedUrl: "",
+  dedupEnabled: true,
+  dedupThreshold: 55,
+  autoSyncOnLoad: true,
+  pinHash: "ea3919a67c52237b808631dbfbea72a6a7a02197720b3db606da49a1977d1fc5"
+};
+
+// Демо-посты с выдуманными ценами полностью удалены.
+// Реальные посты подтягиваются из ./posts.json, Telegram (@firstprices), VK API (club244465560) и MAX.
+const INITIAL_RAW_POSTS = [];
+/*__EMBEDDED_STATE_END__*/
+
+/* =========================================================
+   SHA-256 (Web Crypto + компактный fallback для file:// и http://)
+   ========================================================= */
+function sha256Fallback(ascii) {
+  function rightRotate(v, a) { return (v >>> a) | (v << (32 - a)); }
+  const maxWord = Math.pow(2, 32);
+  let i, j, result = "";
+  const words = [];
+  const utf8 = unescape(encodeURIComponent(ascii));
+  const bitLen = utf8.length * 8;
+  const hash = [];
+  const k = [];
+  let primeCounter = 0;
+  const isComposite = {};
+  for (let c = 2; primeCounter < 64; c++) {
+    if (!isComposite[c]) {
+      for (i = 0; i < 313; i += c) isComposite[i] = c;
+      hash[primeCounter] = (Math.pow(c, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (Math.pow(c, 1 / 3) * maxWord) | 0;
+    }
+  }
+  let s = utf8 + "\x80";
+  while ((s.length % 64) - 56) s += "\x00";
+  for (i = 0; i < s.length; i++) {
+    j = s.charCodeAt(i);
+    words[i >> 2] |= j << (((3 - i) % 4) * 8);
+  }
+  words[words.length] = (bitLen / maxWord) | 0;
+  words[words.length] = bitLen;
+  for (j = 0; j < words.length;) {
+    const w = words.slice(j, (j += 16));
+    const oldHash = hash.slice(0);
+    for (i = 0; i < 64; i++) {
+      const w15 = w[i - 15], w2 = w[i - 2];
+      const a = hash[0], e = hash[4];
+      const temp1 = hash[7] + (rightRotate(e, 6) ^ rightRotate(e, 11) ^ rightRotate(e, 25)) + ((e & hash[5]) ^ (~e & hash[6])) + k[i] +
+        (w[i] = i < 16 ? w[i] : (w[i - 16] + (rightRotate(w15, 7) ^ rightRotate(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rightRotate(w2, 17) ^ rightRotate(w2, 19) ^ (w2 >>> 10))) | 0);
+      const temp2 = (rightRotate(a, 2) ^ rightRotate(a, 13) ^ rightRotate(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash.unshift((temp1 + temp2) | 0);
+      hash[4] = (hash[4] + temp1) | 0;
+      hash.pop();
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) {
+    for (j = 3; j + 1; j--) {
+      const b = (hash[i] >> (j * 8)) & 255;
+      result += (b < 16 ? "0" : "") + b.toString(16);
+    }
+  }
+  return result;
+}
+
+async function computeSha256(str) {
+  try {
+    if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+  } catch (e) {}
+  return sha256Fallback(str);
+}
+
+/* =========================================================
+   STATE & STORAGE (с очисткой старых демо-данных kd_v4)
+   ========================================================= */
+const STORAGE_KEYS = {
+  config: "kd_v6_config",
+  posts: "kd_v6_raw_posts",
+  favs: "kd_v6_favs",
+  leads: "kd_v6_leads",
+  lastSync: "kd_v6_last_sync"
+};
+
+function purgeLegacyDemoStorage() {
+  try {
+    [
+      "kd_v5_raw_posts", "kd_v5_config", "kd_v5_last_sync",
+      "kd_v4_raw_posts", "kd_v4_config", "kd_v4_last_sync",
+      "kd_v3_raw_posts", "kd_v2_raw_posts"
+    ].forEach(k => localStorage.removeItem(k));
+  } catch (e) {}
+}
+purgeLegacyDemoStorage();
+
+function loadJSON(key, fallback) {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return JSON.parse(JSON.stringify(fallback));
+    const parsed = JSON.parse(raw);
+    if (fallback && typeof fallback === "object" && !Array.isArray(fallback)) {
+      return Object.assign({}, fallback, parsed);
+    }
+    return parsed;
+  } catch (e) {
+    return JSON.parse(JSON.stringify(fallback));
+  }
+}
+
+let config = loadJSON(STORAGE_KEYS.config, EMBEDDED_CONFIG);
+// Гарантируем удаление любого старого поля открытого пароля и валидность pinHash
+if (config.pin) delete config.pin;
+if (!config.pinHash) config.pinHash = EMBEDDED_CONFIG.pinHash;
+
+let rawPosts = loadJSON(STORAGE_KEYS.posts, INITIAL_RAW_POSTS).filter(p => p && !p.isDemo);
+let favIds = loadJSON(STORAGE_KEYS.favs, []);
+let leads = loadJSON(STORAGE_KEYS.leads, []);
+let activeSourceFilter = "all";
+let activeTypeFilter = "Все";
+let adminUnlocked = false;
+let failedLoginCount = 0;
+let loginCooldownUntil = 0;
+let currentDisplayMap = new Map();
+let syncAttempted = false;
+
+function saveState() {
+  try {
+    const safeCfg = { ...config };
+    delete safeCfg.pin;
+    localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(safeCfg));
+    localStorage.setItem(STORAGE_KEYS.posts, JSON.stringify(rawPosts.filter(p => !p.isDemo)));
+    localStorage.setItem(STORAGE_KEYS.favs, JSON.stringify(favIds));
+    localStorage.setItem(STORAGE_KEYS.leads, JSON.stringify(leads));
+  } catch (e) {
+    showToast("Память браузера заполнена — уменьшите количество фото");
+  }
+}
+
+/* =========================================================
+   PHONE NORMALIZATION & RELIABLE CALL HANDLER
+   ========================================================= */
+function normalizePhoneRaw(str) {
+  const s = String(str || "").trim();
+  const digits = s.replace(/\D/g, "");
+  if (!digits) return "+79182492652";
+  if (digits.length === 11 && digits.startsWith("8")) return "+7" + digits.slice(1);
+  if (digits.length === 11 && digits.startsWith("7")) return "+7" + digits.slice(1);
+  if (digits.length === 10 && digits.startsWith("9")) return "+7" + digits;
+  return "+" + digits;
+}
+
+function toEightFormat(raw) {
+  const norm = normalizePhoneRaw(raw);
+  if (norm.startsWith("+7") && norm.length === 12) return "8" + norm.slice(2);
+  return norm;
+}
+
+function formatPhonePretty(raw) {
+  const norm = normalizePhoneRaw(raw);
+  const m = norm.match(/^\+7(\d{3})(\d{3})(\d{2})(\d{2})$/);
+  if (m) return `+7 (${m[1]}) ${m[2]}-${m[3]}-${m[4]}`;
+  return config.phoneDisplay || norm;
+}
+
+let activeCallModalPhone = "+79182492652";
+let callFallbackTimer = null;
+
+function openCallModal(phoneStr) {
+  const norm = normalizePhoneRaw(phoneStr || config.phoneRaw || "+79182492652");
+  const eight = toEightFormat(norm);
+  activeCallModalPhone = norm;
+  document.getElementById("callModalNumber").textContent = formatPhonePretty(norm);
+  document.getElementById("callModalTelPlus").href = "tel:" + norm;
+  document.getElementById("callModalTelEight").href = "tel:" + eight;
+  document.getElementById("callModalTg").href = `https://t.me/${(config.tgChannel || "firstprices").replace(/^@/, "")}`;
+  openModal("callModal");
+}
+
+function copyCallModalNumber() {
+  copyToClipboard(activeCallModalPhone);
+  showToast("Номер " + formatPhonePretty(activeCallModalPhone) + " скопирован");
+}
+
+function isInsideIframe() {
+  try { return window.self !== window.top; } catch (e) { return true; }
+}
+
+function patchTelLinksForEnvironment() {
+  const inFrame = isInsideIframe();
+  document.querySelectorAll('a[href^="tel:"]').forEach(a => {
+    const rawTarget = a.getAttribute("href").replace(/^tel:/i, "");
+    const norm = normalizePhoneRaw(rawTarget || config.phoneRaw || "+79182492652");
+    if (a.dataset.directFallback !== "1") {
+      a.setAttribute("href", "tel:" + norm);
+    }
+    if (inFrame) a.setAttribute("target", "_top");
+    else if (a.dataset.directFallback !== "1") a.removeAttribute("target");
+  });
+}
+
+// Глобальный обработчик всех tel:-ссылок: НЕ блокирует нативный звонок (нет preventDefault!),
+// но если встроенный браузер/предпросмотр/ПК проигнорировал tel:, через 900 мс открывает запасное окно.
+document.addEventListener("click", function (ev) {
+  const link = ev.target && ev.target.closest ? ev.target.closest('a[href^="tel:"]') : null;
+  if (!link) return;
+  if (link.dataset.directFallback === "1") return;
+
+  const rawTarget = link.getAttribute("href").replace(/^tel:/i, "");
+  const norm = normalizePhoneRaw(rawTarget || config.phoneRaw || "+79182492652");
+  link.setAttribute("href", "tel:" + norm);
+  if (isInsideIframe()) link.setAttribute("target", "_top");
+
+  let leftPage = false;
+  const markLeft = () => { leftPage = true; cleanup(); };
+  const onVis = () => { if (document.visibilityState === "hidden") markLeft(); };
+  function cleanup() {
+    document.removeEventListener("visibilitychange", onVis);
+    window.removeEventListener("pagehide", markLeft);
+    window.removeEventListener("blur", markLeft);
+    if (callFallbackTimer) { clearTimeout(callFallbackTimer); callFallbackTimer = null; }
+  }
+  document.addEventListener("visibilitychange", onVis);
+  window.addEventListener("pagehide", markLeft);
+  window.addEventListener("blur", markLeft);
+
+  if (callFallbackTimer) clearTimeout(callFallbackTimer);
+  callFallbackTimer = setTimeout(() => {
+    const stillHere = !leftPage && document.visibilityState === "visible" && document.hasFocus();
+    cleanup();
+    if (stillHere) {
+      copyToClipboard(norm);
+      openCallModal(norm);
+    }
+  }, 900);
+}, false);
+
+/* =========================================================
+   DEDUPLICATION ENGINE (АНТИ-ДУБЛЬ TG + ВК + MAX)
+   ========================================================= */
+function normalizeText(str) {
+  return (str || "")
+    .toLowerCase()
+    .replace(/https?:\/\/\S+/g, " ")
+    .replace(/[^а-яёa-z0-9\s]/gi, " ")
+    .replace(/(^|\s)(новый|объект|внимание|все|объекты|реальны|цены|актуальны|срочно|срочная|продажа|понравился|пиши|звони|подробнее|краснодар|квартиры|даром)(?=\s|$)/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+function getWordSet(str) {
+  return new Set(normalizeText(str).split(" ").filter(w => w.length >= 3));
+}
+function jaccardSimilarity(setA, setB) {
+  if (!setA.size || !setB.size) return 0;
+  let inter = 0;
+  setA.forEach(w => { if (setB.has(w)) inter++; });
+  const union = setA.size + setB.size - inter;
+  return union ? (inter / union) * 100 : 0;
+}
+
+function isDuplicatePost(a, b, thresholdPct) {
+  if (a.id === b.id) return true;
+  if (!!a.isRent !== !!b.isRent) return false; // Аренду и продажу не склеиваем
+
+  const priceA = Number(a.price) || 0;
+  const priceB = Number(b.price) || 0;
+  const areaA = Number(a.area) || 0;
+  const areaB = Number(b.area) || 0;
+
+  if (priceA > 0 && priceB > 0 && areaA > 0 && areaB > 0) {
+    const priceDiff = Math.abs(priceA - priceB) / Math.max(priceA, priceB);
+    const areaDiff = Math.abs(areaA - areaB);
+    const sameType = !a.type || !b.type || a.type === b.type;
+    if (priceDiff <= 0.025 && areaDiff <= 1.5 && sameType) return true;
+  }
+
+  const wordsA = getWordSet((a.title || "") + " " + (a.district || "") + " " + (a.description || ""));
+  const wordsB = getWordSet((b.title || "") + " " + (b.district || "") + " " + (b.description || ""));
+  const sim = jaccardSimilarity(wordsA, wordsB);
+
+  if (priceA > 0 && priceB > 0 && Math.abs(priceA - priceB) / Math.max(priceA, priceB) <= 0.02 && sim >= Math.max(30, thresholdPct - 20)) {
+    return true;
+  }
+  return sim >= thresholdPct;
+}
+
+function buildDisplayPosts(posts, dedupOn) {
+  const realOnly = posts.filter(p => p && !p.isDemo);
+  const sorted = [...realOnly].sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+
+  if (!dedupOn) {
+    return {
+      items: sorted.map(p => ({
+        ...p,
+        mergedSources: [{
+          source: p.source,
+          group: p.sourceGroup || getSourceDefaultGroup(p.source),
+          url: p.sourceUrl || getSourceDefaultUrl(p.source),
+          date: p.date
+        }],
+        duplicateCount: 0
+      })),
+      hiddenDuplicates: 0
+    };
+  }
+
+  const threshold = Number(config.dedupThreshold) || 55;
+  const groups = [];
+  let hiddenDuplicates = 0;
+
+  for (const post of sorted) {
+    let matchedGroup = null;
+    for (const grp of groups) {
+      if (isDuplicatePost(grp.primary, post, threshold)) { matchedGroup = grp; break; }
+    }
+    const srcEntry = {
+      source: post.source,
+      group: post.sourceGroup || getSourceDefaultGroup(post.source),
+      url: post.sourceUrl || getSourceDefaultUrl(post.source),
+      date: post.date
+    };
+    if (!matchedGroup) {
+      groups.push({ primary: { ...post }, mergedSources: [srcEntry], photos: [...(post.photos || [])], duplicateCount: 0 });
+    } else {
+      hiddenDuplicates++;
+      matchedGroup.duplicateCount++;
+      const existsSrc = matchedGroup.mergedSources.some(s => s.source === srcEntry.source && s.url === srcEntry.url);
+      if (!existsSrc) matchedGroup.mergedSources.push(srcEntry);
+      if ((post.description || "").length > (matchedGroup.primary.description || "").length) {
+        matchedGroup.primary.description = post.description;
+      }
+      if (!matchedGroup.primary.floor && post.floor) matchedGroup.primary.floor = post.floor;
+      if (!matchedGroup.primary.district && post.district) matchedGroup.primary.district = post.district;
+      if (!matchedGroup.primary.area && post.area) matchedGroup.primary.area = post.area;
+      if ((!matchedGroup.primary.price || matchedGroup.primary.price === 0) && post.price > 0) {
+        matchedGroup.primary.price = post.price;
+      }
+      (post.photos || []).forEach(ph => { if (ph && !matchedGroup.photos.includes(ph)) matchedGroup.photos.push(ph); });
+      if (post.isNew) matchedGroup.primary.isNew = true;
+    }
+  }
+
+  const orderRank = { tg: 1, vk: 2, max: 3 };
+  const items = groups.map(g => {
+    g.mergedSources.sort((a, b) => (orderRank[a.source] || 9) - (orderRank[b.source] || 9));
+    return { ...g.primary, photos: g.photos, mergedSources: g.mergedSources, duplicateCount: g.duplicateCount };
+  });
+  return { items, hiddenDuplicates };
+}
+
+function getSourceDefaultGroup(src) {
+  if (src === "tg") return `Telegram • @${config.tgChannel || "firstprices"}`;
+  if (src === "vk") return `ВКонтакте • club${config.vkGroupId || "244465560"}`;
+  return "MAX • Квартиры Даром";
+}
+function getSourceDefaultUrl(src) {
+  if (src === "tg") return `https://t.me/${(config.tgChannel || "firstprices").replace(/^@/, "")}`;
+  if (src === "vk") return config.vkUrl || `https://vk.ru/club${config.vkGroupId || "244465560"}`;
+  return config.maxUrl || "https://max.ru/";
+}
+function getSourceShortName(src) {
+  if (src === "tg") return "Telegram";
+  if (src === "vk") return "ВК";
+  return "MAX";
+}
+
+/* =========================================================
+   HIGH-PRECISION PRICE & TEXT PARSER (TG / ВК / MAX)
+   ========================================================= */
+const KRASNODAR_DISTRICTS = [
+  "Любимово", "Губернский", "Панорама", "Парк Галицкого", "ФМР", "Фестивальный",
+  "ЮМР", "Юбилейный", "ГМР", "Гидрострой", "КМР", "Комсомольский", "ЧМР", "Черёмушки",
+  "Энка", "Западный обход", "Музыкальный", "Российский", "ККБ", "Центр", "ЗИП", "ЗиП",
+  "Знаменский", "Новознаменский", "Немецкая деревня", "Молодёжный", "Восточно-Кругликовский",
+  "Плодородный", "Индустриальный", "Прикубанский", "Карасунский", "Северный", "Яблоновский",
+  "Самолёт", "Достояние", "Родные просторы", "Дыхание", "Фонтаны", "Свобода", "Красная площадь",
+  "Новая Адыгея", "Энем", "Бауцентр"
+];
+
+const EXCLUDE_BEFORE_RE = /(?:взнос|пв\b|первоначальн|мат\.?\s*кап|маткап|материнск|скидк|торг\s+на|выгод[а-яё]*\s+на|субсид|доплат|комисси|ипотек[а-яё]*\s+до|лимит|одобрени|долг|обременени|плат[её]ж|ежемесячн|страховк|депозит|залог|коммунал|на\s+ремонт|ремонт\s+на|вложен|сертификат|херсонск|эскроу|цена\s+за\s+м|стоимость\s+м|за\s+квадрат|за\s+1\s*м|снижен[а-яё]*\s+на|дешевле\s+на|старая\s+цена|вместо|ранее|было|была|налог|за\s+услуги|оформлени)/i;
+const EXCLUDE_AFTER_SALE_RE = /^\s*(?:(?:\/|за)\s*(?:м2|м²|кв|1\s*м|квадрат)|(?:\/|в)\s*(?:мес|месяц|сут|сутки|день)|[—–\-]?\s*(?:первоначальн|пв\b|взнос|скидк|торг|маткап|мат\.?\s*кап|залог|депозит|комисси|вложен|на\s+ремонт|старая)|(?:->|→|➡|➡️))/i;
+const EXCLUDE_AFTER_SQM_RE = /^\s*(?:(?:\/|за)\s*(?:м2|м²|кв|1\s*м|квадрат)|(?:->|→|➡|➡️))/i;
+
+const AMOUNT_SRC = "(?:(\\d{1,3})[ \\t]*(?:млн\\.?|миллион[а-яё]*)[ \\t]+(\\d{1,3})[ \\t]*(?:тыс\\.?|т\\.?[ \\t]*р\\.?)|(\\d{1,3})[ \\t]*(?:млн\\.?|миллион[а-яё]*)[ \\t]+(\\d{3})(?![0-9а-яёa-z]|[ \\t]*(?:м2|м²|кв|эт|сот|комн|год))|(\\d{1,3}(?:[.,]\\d{1,3})?)[ \\t]*(?:млн\\.?|миллион[а-яё]*)|(\\d{1,3}(?:[ .,\\u00a0\\u202f]\\d{3})+|\\d{3,5})[ \\t]*(?:тыс\\.?(?:[ \\t]*р(?:уб)?\\.?)?|т\\.?[ \\t]*р\\.?|к(?![а-яёa-z0-9]))|(\\d{1,3}(?:[ .,\\u00a0\\u202f]\\d{3}){1,2}|\\d{5,9}))";
+const AMOUNT_RE = new RegExp(AMOUNT_SRC, "i");
+
+function cleanForPrice(text) {
+  let t = (text || "").replace(/[\u00a0\u202f\u2009\u2007]/g, " ").replace(/[\u200b-\u200d\ufeff]/g, "");
+  t = t.replace(/https?:\/\/\S+|(?:t\.me|vk\.ru|vk\.com|max\.ru)\/\S+/gi, " ");
+  t = t.replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, " ");
+  t = t.replace(/(^|[^\d])(?:\+7|8|7)[\s\-\(\)]*\d{3}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}(?!\d)/g, "$1 ");
+  t = t.replace(/(^|[^\d])\d{3}[\s\-]\d{2}[\s\-]\d{2}(?!\d)/g, "$1 ");
+  t = t.replace(/(^|[^\d])\d{10,}(?!\d)/g, "$1 ");
+  return t;
+}
+
+function amountMatchToValue(m) {
+  if (m[1] && m[2]) return parseInt(m[1], 10) * 1000000 + parseInt(m[2], 10) * 1000;
+  if (m[3] && m[4]) return parseInt(m[3], 10) * 1000000 + parseInt(m[4], 10) * 1000;
+  if (m[5]) return Math.round(parseFloat(m[5].replace(",", ".")) * 1000000);
+  if (m[6]) return parseInt(m[6].replace(/\D/g, ""), 10) * 1000;
+  if (m[7]) return parseInt(m[7].replace(/\D/g, ""), 10) || 0;
+  return 0;
+}
+
+function extractPriceInfo(rawText) {
+  const cleaned = cleanForPrice(rawText);
+  const hasSaleWord = /(?:прода[её]тся|продажа|куп[ия]|ипотек|новострой|собственник|в\s+договоре|млн|плат[её]ж|ежемесячн|первоначальн|взнос|₽\s*\/\s*м|за\s*м²)/i.test(cleaned);
+  const hasExplicitRent = /(?:аренд[ауы]|сдам\b|сда[её]тся\s+(?:кварт|студи|комн|дом|помещ|на\s+долг|посуточ)|посуточн|долгосрочн)/i.test(cleaned);
+  const hasPerMonth = /(?:₽|руб\.?|р\.?)\s*(?:\/\s*мес|в\s+месяц)/i.test(cleaned);
+  const isRent = hasExplicitRent || (hasPerMonth && !hasSaleWord);
+
+  const minV = isRent ? 8000 : 300000;
+  const maxV = isRent ? 500000 : 200000000;
+
+  const filler = "[^\\d\\n]{0,20}";
+  const labelPatterns = [
+    new RegExp("(?:новая|актуальная|итоговая|финальная|супер)\\s*[- ]?\\s*цена" + filler + AMOUNT_SRC, "gi"),
+    new RegExp("(?:цена|стоимость|прайс|прода[её]тся\\s+за|продажа\\s+за|всего\\s+за|отдам\\s+за|отдадим\\s+за)" + filler + AMOUNT_SRC, "gi")
+  ];
+  for (const lpat of labelPatterns) {
+    let lm;
+    while ((lm = lpat.exec(cleaned)) !== null) {
+      let prefix = cleaned.slice(Math.max(0, lm.index - 18), lm.index);
+      if (prefix.includes("\n")) prefix = prefix.split("\n").pop();
+      if (/(?:старая|была|было)\s*$/i.test(prefix)) continue;
+      const head = lm[0];
+      const numIdx = head.search(/\d/);
+      if (numIdx === -1) continue;
+      const between = head.slice(0, numIdx);
+      if (/(?:снижен[а-яё]*\s+на|упала\s+на|за\s*м|за\s+квадрат|за\s+1\s*м|ниже\s+на|дешевле\s+на)/i.test(between)) continue;
+      const am = head.slice(numIdx).match(AMOUNT_RE);
+      if (!am) continue;
+      const val = amountMatchToValue(am);
+      let afterTxt = cleaned.slice(lm.index + lm[0].length, lm.index + lm[0].length + 30);
+      if (afterTxt.includes("\n")) afterTxt = afterTxt.split("\n")[0];
+      if (EXCLUDE_AFTER_SQM_RE.test(afterTxt)) continue;
+      if (!isRent && EXCLUDE_AFTER_SALE_RE.test(afterTxt)) continue;
+      if (val >= minV && val <= maxV) return { price: val, isRent };
+    }
+  }
+
+  const currRe = new RegExp(AMOUNT_SRC + "(?:[ \\t]*(?:₽|руб(?:лей|ля|\\.)?|р\\.(?!\\w)|р(?![а-яёa-z])))?", "gi");
+  let m;
+  while ((m = currRe.exec(cleaned)) !== null) {
+    const rawSlice = m[0];
+    const hasUnitInside = !!(m[1] || m[3] || m[5] || m[6]);
+    const hasCurrency = /(?:₽|руб|р\.|р$)/i.test(rawSlice);
+    if (!hasUnitInside && !hasCurrency) continue;
+    let before = cleaned.slice(Math.max(0, m.index - 42), m.index);
+    if (before.includes("\n")) before = before.split("\n").pop();
+    let after = cleaned.slice(m.index + rawSlice.length, m.index + rawSlice.length + 32);
+    if (after.includes("\n")) after = after.split("\n")[0];
+    if (EXCLUDE_BEFORE_RE.test(before)) continue;
+    if (EXCLUDE_AFTER_SQM_RE.test(after)) continue;
+    if (!isRent && EXCLUDE_AFTER_SALE_RE.test(after)) continue;
+    const val = amountMatchToValue(m);
+    if (val >= minV && val <= maxV) return { price: val, isRent };
+  }
+
+  if (!isRent) {
+    const fmtRe = /(^|[^\d])(\d{1,3}[ .,\u00a0\u202f]\d{3}[ .,\u00a0\u202f]\d{3})(?!\d)/g;
+    let fm;
+    while ((fm = fmtRe.exec(cleaned)) !== null) {
+      const numStart = fm.index + fm[1].length;
+      let before = cleaned.slice(Math.max(0, numStart - 42), numStart);
+      if (before.includes("\n")) before = before.split("\n").pop();
+      let after = cleaned.slice(fm.index + fm[0].length, fm.index + fm[0].length + 32);
+      if (after.includes("\n")) after = after.split("\n")[0];
+      if (EXCLUDE_BEFORE_RE.test(before)) continue;
+      if (EXCLUDE_AFTER_SALE_RE.test(after)) continue;
+      const val = parseInt(fm[2].replace(/\D/g, ""), 10);
+      if (val >= 500000 && val <= 200000000) return { price: val, isRent: false };
+    }
+  }
+
+  return { price: 0, isRent };
+}
+
+function isRealEstatePost(text) {
+  return !!(text && text.length >= 18 && /(кварт|студи|дом|участ|жк|м²|м2|кв\.|₽|руб|млн|этаж|комн|ремонт|ипотек|аренд|евро|соток|таунхаус|новострой|вторичк|прода[её])/i.test(text));
+}
+
+function parsePostText(rawText, source, sourceUrl, photos = [], dateStr = null, customId = null) {
+  const text = (rawText || "").trim();
+  if (!text) return null;
+
+  const { price, isRent } = extractPriceInfo(text);
+
+  let area = 0;
+  const areaMatch = text.match(/(\d+(?:[.,]\d+)?)\s*(?:м2|м²|кв\.?\s*м|квадрат)/i);
+  if (areaMatch) area = parseFloat(areaMatch[1].replace(",", ".")) || 0;
+
+  let floor = "";
+  const floorMatch = text.match(/(?:этаж|эт\.?)\s*[:\-]?\s*(\d{1,2}\s*\/\s*\d{1,2}|\d{1,2})/i) || text.match(/\b(\d{1,2}\/\d{1,2})\s*(?:эт|этаж)?/i);
+  if (floorMatch) floor = floorMatch[1].replace(/\s+/g, "");
+
+  let type = "1-к";
+  if (/дом|коттедж|таунхаус|участок|соток|сот\./i.test(text)) type = "Дома/Участки";
+  else if (/студи/i.test(text)) type = "Студия";
+  else if (/(?:3\s*-?\s*к|3\s*комн|тр[её]хкомн|тр[её]шка|4\s*-?\s*к|евро\s*-?\s*3)/i.test(text)) type = "3-к+";
+  else if (/(?:2\s*-?\s*к|2\s*комн|двухкомн|двушка|евро\s*-?\s*2|евродвуш)/i.test(text)) type = "2-к";
+
+  let district = "Краснодар";
+  const jkMatch = text.match(/ЖК\s*[«"']?([А-ЯЁA-Za-z0-9\-\s]{3,28})[»"']?/i);
+  if (jkMatch) {
+    district = "ЖК " + jkMatch[1].trim().split(/[,\n.!]/)[0].trim();
+  } else {
+    const low = text.toLowerCase();
+    for (const d of KRASNODAR_DISTRICTS) {
+      if (low.includes(d.toLowerCase())) { district = d; break; }
+    }
+  }
+
+  const areaLabel = area ? ` ${area} м²` : "";
+  const rentPref = isRent ? "Аренда • " : "";
+  let title = `${rentPref}${type === "Студия" ? "Студия" : type === "Дома/Участки" ? "Дом / Участок" : type + " квартира"}${areaLabel}, ${district}`;
+  const lines = text.split("\n").map(l => l.replace(/[🆘✅‼️🔥⚡🏠📍📞📱💰]+/g, "").trim()).filter(l => l.length > 8 && !/^(?:новый объект|внимание)/i.test(l));
+  if (lines.length && lines[0].length <= 58) title = lines[0];
+
+  const hash = Math.abs(text.split("").reduce((acc, ch) => ((acc << 5) - acc + ch.charCodeAt(0)) | 0, 0));
+
+  return {
+    id: customId || `${source}-${Date.now()}-${hash}`,
+    source,
+    sourceGroup: getSourceDefaultGroup(source),
+    sourceUrl: sourceUrl || getSourceDefaultUrl(source),
+    title,
+    type,
+    price,
+    isRent,
+    area,
+    floor,
+    district,
+    description: text,
+    photos: photos || [],
+    date: dateStr || new Date().toISOString(),
+    isNew: true,
+    isDemo: false
+  };
+}
+
+/* =========================================================
+   LIVE SYNC: posts.json + TELEGRAM + VK (JSONP) + MAX (JSON)
+   ========================================================= */
+function appendSyncLog(msg) {
+  const el = document.getElementById("syncLog");
+  if (!el) return;
+  const t = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  el.textContent += `\n[${t}] ${msg}`;
+  el.scrollTop = el.scrollHeight;
+}
+
+function mergeIncomingPost(parsed) {
+  if (!parsed || parsed.isDemo) return false;
+  const idx = rawPosts.findIndex(p => p.id === parsed.id);
+  if (idx === -1) { rawPosts.unshift(parsed); return true; }
+  // Не перезатираем ручную правку цены пустым нулём
+  const old = rawPosts[idx];
+  rawPosts[idx] = {
+    ...old,
+    ...parsed,
+    price: (old.manualEdited ? old.price : (parsed.price || old.price || 0)),
+    title: old.manualEdited ? old.title : parsed.title,
+    photos: (parsed.photos && parsed.photos.length) ? parsed.photos : (old.photos || [])
+  };
+  return false;
+}
+
+async function syncPostsJson() {
+  if (location.protocol === "file:") return 0;
+  try {
+    const res = await fetch(`./posts.json?t=${Date.now()}`, { cache: "no-store" });
+    if (!res.ok) return 0;
+    const data = await res.json();
+    if (!Array.isArray(data) || !data.length) return 0;
+    let added = 0;
+    data.forEach(item => {
+      if (item && !item.isDemo && item.id) {
+        if (mergeIncomingPost(item)) added++;
+      }
+    });
+    appendSyncLog(`posts.json: проверено ${data.length}, новых: ${added}.`);
+    return added;
+  } catch (e) {
+    return 0;
+  }
+}
+
+function extractTextWithBreaks(el) {
+  if (!el) return "";
+  const clone = el.cloneNode(true);
+  clone.querySelectorAll("br").forEach(br => br.replaceWith("\n"));
+  clone.querySelectorAll("p, div").forEach(b => { if (b.nextSibling) b.after("\n"); });
+  return (clone.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+async function fetchWithProxyFallback(targetUrl) {
+  const proxies = [
+    u => `https://api.allorigins.win/raw?url=${encodeURIComponent(u)}`,
+    u => `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(u)}`,
+    u => `https://corsproxy.io/?${encodeURIComponent(u)}`
+  ];
+  let lastErr = null;
+  for (const build of proxies) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 9000);
+      const res = await fetch(build(targetUrl), { signal: ctrl.signal });
+      clearTimeout(timer);
+      if (res.ok) {
+        const txt = await res.text();
+        if (txt && txt.length > 200) return txt;
+      }
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error("Прокси временно недоступны");
+}
+
+async function syncTelegram() {
+  const channel = (config.tgChannel || "firstprices").replace(/^@/, "").trim();
+  const url = `https://t.me/s/${channel}`;
+  appendSyncLog(`Telegram (@${channel}): загрузка ленты...`);
+  const html = await fetchWithProxyFallback(url);
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  const wraps = doc.querySelectorAll(".tgme_widget_message_wrap");
+  if (!wraps.length) {
+    appendSyncLog(`Telegram (@${channel}): посты не найдены или канал закрыт.`);
+    return 0;
+  }
+  let added = 0;
+  wraps.forEach(wrap => {
+    const msgEl = wrap.querySelector(".tgme_widget_message");
+    const postAttr = msgEl ? msgEl.getAttribute("data-post") : "";
+    const postId = postAttr ? `tg-live-${postAttr.replace("/", "-")}` : null;
+    const textEl = wrap.querySelector(".tgme_widget_message_text");
+    const text = extractTextWithBreaks(textEl);
+    if (!isRealEstatePost(text)) return;
+
+    const photos = [];
+    wrap.querySelectorAll(".tgme_widget_message_photo_wrap").forEach(a => {
+      const style = a.getAttribute("style") || "";
+      const m = style.match(/url\(['"]?(https?:\/\/[^'")]+)['"]?\)/i);
+      if (m && m[1] && !photos.includes(m[1])) photos.push(m[1]);
+    });
+    if (!photos.length) {
+      wrap.querySelectorAll(".tgme_widget_message_video_thumb").forEach(v => {
+        const style = v.getAttribute("style") || "";
+        const m = style.match(/url\(['"]?(https?:\/\/[^'")]+)['"]?\)/i);
+        if (m && m[1] && !photos.includes(m[1])) photos.push(m[1]);
+      });
+    }
+
+    const timeEl = wrap.querySelector("time[datetime]");
+    const dateStr = timeEl ? timeEl.getAttribute("datetime") : new Date().toISOString();
+    const postUrl = postAttr ? `https://t.me/${postAttr}` : `https://t.me/${channel}`;
+
+    const parsed = parsePostText(text, "tg", postUrl, photos, dateStr, postId);
+    if (parsed && mergeIncomingPost(parsed)) added++;
+  });
+  appendSyncLog(`Telegram (@${channel}): обработано ${wraps.length}, новых объектов: ${added}.`);
+  return added;
+}
+
+function syncVKJsonp() {
+  return new Promise((resolve) => {
+    const token = (config.vkToken || "").trim();
+    const groupId = (config.vkGroupId || "244465560").replace(/\D/g, "");
+    if (!token) {
+      appendSyncLog("ВКонтакте: ключ доступа не указан (можно указать в «Настройки» или GitHub Secret VK_TOKEN).");
+      resolve(0);
+      return;
+    }
+    appendSyncLog(`ВКонтакте (club${groupId}): запрос wall.get...`);
+    const cbName = "vkSyncCb_" + Date.now();
+    const script = document.createElement("script");
+    const timer = setTimeout(() => { cleanup(); appendSyncLog("ВКонтакте: превышено время ожидания."); resolve(0); }, 10000);
+    function cleanup() {
+      clearTimeout(timer);
+      delete window[cbName];
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+    window[cbName] = function (data) {
+      cleanup();
+      if (!data || data.error || !data.response || !data.response.items) {
+        appendSyncLog("ВКонтакте: ошибка API — " + (data?.error?.error_msg || "проверьте ключ"));
+        resolve(0);
+        return;
+      }
+      let added = 0;
+      data.response.items.forEach(item => {
+        const text = (item.text || "").trim();
+        if (!isRealEstatePost(text)) return;
+        const photos = [];
+        (item.attachments || []).forEach(att => {
+          if (att.type === "photo" && att.photo && att.photo.sizes) {
+            const best = att.photo.sizes.slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0];
+            if (best && best.url && !photos.includes(best.url)) photos.push(best.url);
+          } else if (att.type === "video" && att.video && att.video.image) {
+            const best = att.video.image.slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0];
+            if (best && best.url && !photos.includes(best.url)) photos.push(best.url);
+          }
+        });
+        const postId = `vk-live-${groupId}-${item.id}`;
+        const postUrl = `https://vk.ru/wall-${groupId}_${item.id}`;
+        const dateStr = item.date ? new Date(item.date * 1000).toISOString() : new Date().toISOString();
+        const parsed = parsePostText(text, "vk", postUrl, photos, dateStr, postId);
+        if (parsed && mergeIncomingPost(parsed)) added++;
+      });
+      appendSyncLog(`ВКонтакте (club${groupId}): проверено ${data.response.items.length}, новых: ${added}.`);
+      resolve(added);
+    };
+    script.onerror = () => { cleanup(); appendSyncLog("ВКонтакте: не удалось подключиться к api.vk.com."); resolve(0); };
+    script.src = `https://api.vk.com/method/wall.get?owner_id=-${groupId}&count=40&v=5.199&access_token=${encodeURIComponent(token)}&callback=${cbName}`;
+    document.body.appendChild(script);
+  });
+}
+
+async function syncMaxFeed() {
+  const feedUrl = (config.maxFeedUrl || "").trim();
+  if (!feedUrl) {
+    appendSyncLog("MAX: JSON-лента не задана (добавляйте посты через «Быстрый импорт»).");
+    return 0;
+  }
+  appendSyncLog("MAX: загрузка JSON-ленты...");
+  const res = await fetch(feedUrl);
+  const data = await res.json();
+  const list = Array.isArray(data) ? data : (data.items || data.posts || []);
+  let added = 0;
+  list.forEach((item, i) => {
+    const text = item.description || item.text || "";
+    const parsed = parsePostText(text, "max", item.url || config.maxUrl || "https://max.ru/", item.photos || [], item.date, item.id || `max-feed-${i}`);
+    if (!parsed) return;
+    if (item.title) parsed.title = item.title;
+    if (item.price) parsed.price = Number(item.price);
+    if (item.area) parsed.area = Number(item.area);
+    if (mergeIncomingPost(parsed)) added++;
+  });
+  appendSyncLog(`MAX: новых объектов: ${added}.`);
+  return added;
+}
+
+let isSyncing = false;
+async function syncAllSources(verbose = false) {
+  if (isSyncing) return;
+  isSyncing = true;
+  syncAttempted = true;
+  const btn = document.getElementById("quickSyncBtn");
+  if (btn) btn.classList.add("spinning");
+  const logEl = document.getElementById("syncLog");
+  if (logEl && verbose) logEl.textContent = "Запуск синхронизации реальных постов...";
+
+  let totalAdded = 0;
+  try {
+    totalAdded += await syncPostsJson();
+    try { totalAdded += await syncTelegram(); }
+    catch (e) { appendSyncLog("Telegram: браузерный прокси временно недоступен (" + e.message + ")."); }
+    try { totalAdded += await syncVKJsonp(); }
+    catch (e) { appendSyncLog("ВК: ошибка синхронизации."); }
+    try { totalAdded += await syncMaxFeed(); }
+    catch (e) { appendSyncLog("MAX: ошибка загрузки ленты."); }
+
+    saveState();
+    const nowTime = new Date().toLocaleTimeString("ru-RU", { hour: "2-digit", minute: "2-digit" });
+    localStorage.setItem(STORAGE_KEYS.lastSync, nowTime);
+    document.getElementById("syncStatusText").textContent = `Проверено в ${nowTime} • TG + ВК + MAX`;
+    renderAll();
+
+    const dedupCheck = buildDisplayPosts(rawPosts, config.dedupEnabled);
+    appendSyncLog(`Готово! Записей: ${rawPosts.length}, уникальных: ${dedupCheck.items.length} (скрыто дублей: ${dedupCheck.hiddenDuplicates}).`);
+    if (verbose) {
+      if (totalAdded > 0) showToast(`Загружено новых постов: ${totalAdded}`);
+      else if (rawPosts.length === 0) showToast("Посты пока не загрузились — проверьте сеть или импортируйте в админке");
+      else showToast("Синхронизация завершена — новых постов нет");
+    }
+  } finally {
+    isSyncing = false;
+    if (btn) btn.classList.remove("spinning");
+  }
+}
+
+/* =========================================================
+   FALLBACK ARCHITECTURAL SVG PLACEHOLDER
+   ========================================================= */
+function makePlaceholderSvg(item) {
+  const palettes = {
+    "Студия": ["#1E293B", "#334155", "#FFD600"],
+    "1-к": ["#1C1929", "#312E4A", "#FFD600"],
+    "2-к": ["#192328", "#2B3E47", "#22C55E"],
+    "3-к+": ["#271B22", "#422735", "#E61E2A"],
+    "Дома/Участки": ["#18261E", "#264031", "#FFD600"]
+  };
+  const [c1, c2, acc] = palettes[item.type] || ["#1B1B24", "#2B2B38", "#FFD600"];
+  const safeDistrict = (item.district || "Краснодар").replace(/[<>&'"]/g, "").slice(0, 26);
+  const safeType = (item.type || "Объект").replace(/[<>&'"]/g, "");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360">
+    <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="${c1}"/><stop offset="100%" stop-color="${c2}"/></linearGradient></defs>
+    <rect width="600" height="360" fill="url(#g)"/>
+    <g opacity="0.14" stroke="#fff" stroke-width="2" fill="none">
+      <rect x="60" y="95" width="90" height="265"/><rect x="170" y="55" width="110" height="305"/>
+      <rect x="300" y="120" width="95" height="240"/><rect x="415" y="75" width="125" height="285"/>
+    </g>
+    <circle cx="520" cy="60" r="90" fill="${acc}" opacity="0.14"/>
+    <text x="300" y="162" text-anchor="middle" font-family="Arial, sans-serif" font-size="22" font-weight="900" fill="${acc}">${safeType.toUpperCase()} • ${item.area ? item.area + " м²" : "КРАСНОДАР"}</text>
+    <text x="300" y="196" text-anchor="middle" font-family="Arial, sans-serif" font-size="18" font-weight="700" fill="#FFFFFF" opacity="0.88">${safeDistrict}</text>
+    <text x="300" y="230" text-anchor="middle" font-family="Arial, sans-serif" font-size="13" fill="#B5B5C7">Краснодар | Квартиры Даром</text>
+  </svg>`;
+  return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg).replace(/'/g, "%27");
+}
+
+/* =========================================================
+   RENDERING
+   ========================================================= */
+function formatPrice(n, isRent = false) {
+  const num = Number(n) || 0;
+  if (!num) return "Цена по запросу";
+  return num.toLocaleString("ru-RU") + (isRent ? " ₽/мес" : " ₽");
+}
+function formatShortDate(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (isNaN(d)) return "";
+  return d.toLocaleDateString("ru-RU", { day: "2-digit", month: "short" });
+}
+
+function renderAll() {
+  applyContactConfig();
+  renderCatalog();
+  renderFavorites();
+  renderAdminLists();
+  patchTelLinksForEnvironment();
+}
+
+function applyContactConfig() {
+  const normPhone = normalizePhoneRaw(config.phoneRaw || config.phoneDisplay || "+79182492652");
+  config.phoneRaw = normPhone;
+  const telHref = "tel:" + normPhone;
+  ["headerCallBtn", "heroCallBtn", "contactCallLink", "maxFallbackCall"].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.setAttribute("href", telHref);
+  });
+  const pretty = config.phoneDisplay || formatPhonePretty(normPhone);
+  const phoneDisp = document.getElementById("contactPhoneDisplay");
+  if (phoneDisp) phoneDisp.textContent = pretty;
+  const maxFallback = document.getElementById("maxFallbackCall");
+  if (maxFallback) maxFallback.textContent = "📞 Вызов " + pretty;
+
+  const tgUrl = `https://t.me/${(config.tgChannel || "firstprices").replace(/^@/, "")}`;
+  const tgLink = document.getElementById("contactTgLink");
+  if (tgLink) tgLink.href = tgUrl;
+  const vkUrl = config.vkUrl || `https://vk.ru/club${config.vkGroupId || "244465560"}`;
+  const vkLink = document.getElementById("contactVkLink");
+  if (vkLink) vkLink.href = vkUrl;
+
+  const maxSub = document.getElementById("contactMaxSub");
+  if (maxSub) maxSub.textContent = config.maxUrl ? config.maxUrl : `По номеру ${pretty}`;
+
+  const dedupToggle = document.getElementById("dedupToggle");
+  if (dedupToggle) dedupToggle.checked = !!config.dedupEnabled;
+}
+
+function renderCatalog() {
+  const { items, hiddenDuplicates } = buildDisplayPosts(rawPosts, config.dedupEnabled);
+  currentDisplayMap = new Map(items.map(it => [it.id, it]));
+
+  const dedupBar = document.getElementById("dedupBar");
+  const dedupLabel = document.getElementById("dedupStateLabel");
+  const dedupStats = document.getElementById("dedupStatsText");
+  if (config.dedupEnabled) {
+    dedupBar.classList.remove("off");
+    dedupLabel.textContent = "ВКЛ";
+    if (!rawPosts.length) {
+      dedupStats.textContent = "Одинаковые посты из TG, ВК и MAX автоматически склеятся в 1 карточку";
+    } else {
+      dedupStats.innerHTML = hiddenDuplicates > 0
+        ? `Скрыто дублей: <strong>${hiddenDuplicates}</strong> • из ${rawPosts.length} постов осталось <strong>${items.length}</strong> уникальных`
+        : `Всего <strong>${items.length}</strong> уникальных постов из TG, ВК и MAX — дублей нет`;
+    }
+  } else {
+    dedupBar.classList.add("off");
+    dedupLabel.textContent = "ВЫКЛ";
+    dedupStats.innerHTML = `Показаны все <strong>${rawPosts.length}</strong> сырых постов (включая повторы)`;
+  }
+
+  const countBySource = { all: items.length, tg: 0, vk: 0, max: 0 };
+  items.forEach(it => {
+    const srcs = new Set(it.mergedSources.map(s => s.source));
+    if (srcs.has("tg")) countBySource.tg++;
+    if (srcs.has("vk")) countBySource.vk++;
+    if (srcs.has("max")) countBySource.max++;
+  });
+
+  const sourceDefs = [
+    { key: "all", label: "Все площадки", cls: "" },
+    { key: "tg", label: "Telegram", cls: "src-tg" },
+    { key: "vk", label: "ВКонтакте", cls: "src-vk" },
+    { key: "max", label: "MAX", cls: "src-max" }
+  ];
+  document.getElementById("sourceChips").innerHTML = sourceDefs.map(s => `
+    <button class="chip ${s.cls} ${activeSourceFilter === s.key ? "active" : ""}" onclick="setSourceFilter('${s.key}')">
+      ${s.label} <span class="cnt">${countBySource[s.key]}</span>
+    </button>
+  `).join("");
+
+  const types = ["Все", "Студия", "1-к", "2-к", "3-к+", "Дома/Участки"];
+  document.getElementById("typeChips").innerHTML = types.map(t => `
+    <button class="chip ${activeTypeFilter === t ? "active" : ""}" data-type="${escapeAttr(t)}" onclick="setTypeFilter(this.dataset.type)">${escapeHtml(t)}</button>
+  `).join("");
+
+  const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+  const sort = document.getElementById("sortSelect").value;
+
+  let filtered = items.filter(it => {
+    if (activeSourceFilter !== "all" && !it.mergedSources.some(s => s.source === activeSourceFilter)) return false;
+    if (activeTypeFilter !== "Все" && it.type !== activeTypeFilter) return false;
+    if (q) {
+      const hay = `${it.title} ${it.district} ${it.description} ${it.type} ${it.price} ${it.mergedSources.map(s => s.group).join(" ")}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  if (sort === "cheap") filtered.sort((a, b) => (a.price || 9e12) - (b.price || 9e12));
+  else if (sort === "exp") filtered.sort((a, b) => (b.price || 0) - (a.price || 0));
+  else if (sort === "area") filtered.sort((a, b) => (b.area || 0) - (a.area || 0));
+  else filtered.sort((a, b) => new Date(b.date || 0) - new Date(a.date || 0));
+
+  document.getElementById("totalShownBadge").textContent = `${filtered.length} объектов`;
+
+  const container = document.getElementById("catalogList");
+  if (!rawPosts.length) {
+    const tgUrl = `https://t.me/${(config.tgChannel || "firstprices").replace(/^@/, "")}`;
+    const vkUrl = config.vkUrl || `https://vk.ru/club${config.vkGroupId || "244465560"}`;
+    const telHref = "tel:" + normalizePhoneRaw(config.phoneRaw);
+    container.innerHTML = `
+      <div class="empty-state">
+        <span class="badge badge-real" style="margin-bottom:10px;">✅ ТОЛЬКО РЕАЛЬНЫЕ ЦЕНЫ</span>
+        <h3>${isSyncing ? "Загружаем реальные посты..." : "Лента готова к загрузке объектов"}</h3>
+        <p class="small-note" style="margin:0 0 14px;">
+          Демо-объявления с ненастоящими ценами полностью удалены. Нажмите кнопку ниже, чтобы подтянуть актуальные публикации из ваших каналов, или откройте их напрямую.
+        </p>
+        <button class="btn btn-yellow btn-full" onclick="syncAllSources(true)">🔄 Загрузить реальные посты</button>
+        <div class="channel-grid">
+          <a href="${escapeAttr(tgUrl)}" target="_blank" rel="noopener" class="btn btn-tg btn-sm">Telegram</a>
+          <a href="${escapeAttr(vkUrl)}" target="_blank" rel="noopener" class="btn btn-vk btn-sm">ВКонтакте</a>
+          <button class="btn btn-max btn-sm" onclick="openMaxModal()">MAX</button>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <a href="${telHref}" class="btn btn-dark btn-sm">📞 Вызов</a>
+          <button class="btn btn-ghost btn-sm" onclick="openAdminGate()">⚙️ Импорт / Админка</button>
+        </div>
+      </div>`;
+    return;
+  }
+
+  if (!filtered.length) {
+    container.innerHTML = `<div class="empty-state"><h3>По фильтрам ничего не найдено</h3><p class="small-note">Попробуйте сбросить поиск или выбрать «Все площадки».</p></div>`;
+    return;
+  }
+
+  container.innerHTML = filtered.map(item => renderCardHtml(item)).join("");
+}
+
+function renderCardHtml(item) {
+  const isFav = favIds.includes(item.id);
+  const fallback = makePlaceholderSvg(item);
+  const cover = (item.photos && item.photos.length) ? item.photos[0] : fallback;
+  const hasPrice = Number(item.price) > 0;
+  const sqm = (hasPrice && !item.isRent && item.area) ? Math.round(item.price / item.area).toLocaleString("ru-RU") + " ₽/м²" : "";
+  const telHref = "tel:" + normalizePhoneRaw(config.phoneRaw);
+
+  const sourcesHtml = item.mergedSources.map(s => `
+    <a href="${escapeAttr(s.url)}" target="_blank" rel="noopener" class="src-pill ${s.source}" onclick="event.stopPropagation()" title="Открыть в ${escapeAttr(s.group)}">
+      ${escapeHtml(s.group)}
+    </a>
+  `).join("");
+
+  const mergedBadge = item.mergedSources.length > 1
+    ? `<span class="badge badge-merged">🛡 Из ${item.mergedSources.length} групп</span>`
+    : "";
+
+  return `
+    <article class="card">
+      <div class="card-media" data-id="${escapeAttr(item.id)}" onclick="openDetail(this.dataset.id)">
+        <img src="${escapeAttr(cover)}" data-fallback="${escapeAttr(fallback)}" alt="${escapeAttr(item.title)}" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
+        <div class="media-badges-top">
+          ${item.isRent ? `<span class="badge badge-rent">АРЕНДА</span>` : (item.isNew ? `<span class="badge badge-sos">SOS • НОВЫЙ</span>` : `<span class="badge badge-real">✅ Реальный</span>`)}
+          ${mergedBadge}
+        </div>
+        <button class="fav-btn ${isFav ? "active" : ""}" data-id="${escapeAttr(item.id)}" onclick="event.stopPropagation(); toggleFav(this.dataset.id)" aria-label="В избранное">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="${isFav ? "#fff" : "none"}" stroke="#fff" stroke-width="2.2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+        </button>
+        <div class="price-tag ${hasPrice ? "" : "ask"}">
+          <div class="price-main">${formatPrice(item.price, item.isRent)}</div>
+          ${sqm ? `<div class="price-sqm">${sqm}</div>` : ""}
+        </div>
+        ${item.photos && item.photos.length > 1 ? `<span class="photo-count">📷 ${item.photos.length}</span>` : ""}
+      </div>
+
+      <div class="source-strip">
+        <span class="source-label">Группа:</span>
+        ${sourcesHtml}
+        <span class="src-date">${formatShortDate(item.date)}</span>
+      </div>
+
+      <div class="card-body">
+        <h3 class="card-title" data-id="${escapeAttr(item.id)}" onclick="openDetail(this.dataset.id)">${escapeHtml(item.title)}</h3>
+        <div class="card-meta">
+          ${item.district ? `<span class="meta-tag">📍 ${escapeHtml(item.district)}</span>` : ""}
+          ${item.area ? `<span class="meta-tag">📐 ${item.area} м²</span>` : ""}
+          ${item.floor ? `<span class="meta-tag">🏢 ${escapeHtml(item.floor)} эт.</span>` : ""}
+          ${item.type ? `<span class="meta-tag">🏠 ${escapeHtml(item.type)}</span>` : ""}
+        </div>
+        <p class="card-desc">${escapeHtml(item.description)}</p>
+        <div class="card-actions">
+          <a href="${telHref}" class="btn btn-yellow btn-sm">📞 Вызов</a>
+          <button class="btn btn-max btn-sm" data-id="${escapeAttr(item.id)}" onclick="openMaxById(this.dataset.id)">💬 MAX</button>
+          <button class="btn btn-dark btn-sm" data-id="${escapeAttr(item.id)}" onclick="openDetail(this.dataset.id)">Подробнее</button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+function renderFavorites() {
+  const { items } = buildDisplayPosts(rawPosts, config.dedupEnabled);
+  const favItems = items.filter(it => favIds.includes(it.id));
+  const badge = document.getElementById("navFavBadge");
+  if (favItems.length) { badge.style.display = "inline-flex"; badge.textContent = favItems.length; }
+  else badge.style.display = "none";
+  document.getElementById("favCountLabel").textContent = favItems.length;
+  const list = document.getElementById("favList");
+  if (!favItems.length) {
+    list.innerHTML = `<div class="empty-state"><h3>В избранном пока пусто</h3><p class="small-note">Нажимайте сердечко на карточках объектов, чтобы сохранить понравившиеся варианты.</p></div>`;
+    return;
+  }
+  list.innerHTML = favItems.map(it => renderCardHtml(it)).join("");
+}
+
+/* =========================================================
+   DETAIL MODAL + MORTGAGE CALCULATOR + SHARE
+   ========================================================= */
+function openDetail(id) {
+  const item = currentDisplayMap.get(id) || buildDisplayPosts(rawPosts, config.dedupEnabled).items.find(i => i.id === id);
+  if (!item) return;
+
+  const fallback = makePlaceholderSvg(item);
+  const photos = (item.photos && item.photos.length) ? item.photos : [fallback];
+  const hasPrice = Number(item.price) > 0;
+  const sqm = (hasPrice && !item.isRent && item.area) ? Math.round(item.price / item.area).toLocaleString("ru-RU") + " ₽/м²" : "—";
+  const telHref = "tel:" + normalizePhoneRaw(config.phoneRaw);
+
+  document.getElementById("detailHeaderTitle").textContent = item.title;
+  document.getElementById("detailBody").innerHTML = `
+    <div class="gallery-wrap">
+      <img id="detailMainImg" src="${escapeAttr(photos[0])}" data-fallback="${escapeAttr(fallback)}" alt="" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
+    </div>
+    ${photos.length > 1 ? `
+      <div class="gallery-thumbs">
+        ${photos.map((p, idx) => `<img src="${escapeAttr(p)}" data-src="${escapeAttr(p)}" class="${idx === 0 ? "active" : ""}" onclick="setDetailImg(this)" />`).join("")}
+      </div>
+    ` : ""}
+
+    <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px;">
+      <div style="font-size:22px; font-weight:900; color:${hasPrice ? "var(--yellow)" : "#F1F1F7"};">${formatPrice(item.price, item.isRent)}</div>
+      <div style="font-size:12.5px; color:var(--muted);">${item.isRent ? "Аренда" : sqm}</div>
+    </div>
+
+    <div style="background:var(--card); border:1px solid var(--border); border-radius:14px; padding:10px 12px; margin-bottom:12px;">
+      <div style="font-size:11px; color:var(--muted); font-weight:700; text-transform:uppercase; margin-bottom:7px;">
+        Опубликовано в группах (${item.mergedSources.length})
+      </div>
+      <div style="display:flex; flex-wrap:wrap; gap:7px;">
+        ${item.mergedSources.map(s => `
+          <a href="${escapeAttr(s.url)}" target="_blank" rel="noopener" class="src-pill ${s.source}" style="padding:5px 10px; font-size:12px;">
+            ${escapeHtml(s.group)} ↗
+          </a>
+        `).join("")}
+      </div>
+      ${item.mergedSources.length > 1 ? `<div class="small-note" style="margin-top:6px; color:var(--green);">✅ Фильтр анти-дубль объединил ${item.mergedSources.length} публикации в одну карточку.</div>` : ""}
+    </div>
+
+    <div class="specs-grid">
+      <div class="spec-box"><div class="k">Район / ЖК</div><div class="v">${escapeHtml(item.district || "Краснодар")}</div></div>
+      <div class="spec-box"><div class="k">Тип</div><div class="v">${escapeHtml(item.isRent ? "Аренда • " + (item.type || "Квартира") : (item.type || "Квартира"))}</div></div>
+      <div class="spec-box"><div class="k">Площадь</div><div class="v">${item.area ? item.area + " м²" : "Уточняйте"}</div></div>
+      <div class="spec-box"><div class="k">Этаж</div><div class="v">${escapeHtml(item.floor || "Уточняйте")}</div></div>
+    </div>
+
+    <div style="font-size:14px; line-height:1.55; color:#E4E4EE; white-space:pre-line; margin:12px 0;">${escapeHtml(item.description)}</div>
+
+    <button class="btn btn-dark btn-full btn-sm" style="margin-bottom:8px;" data-id="${escapeAttr(item.id)}" onclick="sharePostById(this.dataset.id)">📤 Поделиться объектом</button>
+
+    ${(hasPrice && !item.isRent) ? `
+      <div class="calc-box">
+        <div style="font-weight:800; font-size:14px; margin-bottom:8px;">Ипотечный калькулятор (расчёт ориентировочный)</div>
+        <div class="calc-res">
+          <span style="font-size:12px; color:var(--muted);">Ежемесячный платёж:</span>
+          <span class="calc-pay" id="calcMonthly">—</span>
+        </div>
+        <div class="range-row">
+          <div class="range-top"><span>Первый взнос (<span id="calcDownPct">20</span>%)</span><strong id="calcDownRub"></strong></div>
+          <input type="range" id="calcDownInput" min="10" max="70" step="5" value="20" oninput="recalcMortgage(${Number(item.price)})" />
+        </div>
+        <div class="range-row">
+          <div class="range-top"><span>Ставка</span><strong><span id="calcRateVal">6</span>%</strong></div>
+          <input type="range" id="calcRateInput" min="3" max="26" step="0.5" value="6" oninput="recalcMortgage(${Number(item.price)})" />
+        </div>
+        <div class="range-row" style="margin-bottom:0;">
+          <div class="range-top"><span>Срок</span><strong><span id="calcTermVal">20</span> лет</strong></div>
+          <input type="range" id="calcTermInput" min="5" max="30" step="1" value="20" oninput="recalcMortgage(${Number(item.price)})" />
+        </div>
+      </div>
+    ` : ""}
+  `;
+
+  document.getElementById("detailFooter").innerHTML = `
+    <a href="${telHref}" class="btn btn-yellow">📞 Вызов</a>
+    <button class="btn btn-max" data-id="${escapeAttr(item.id)}" onclick="openMaxById(this.dataset.id)">💬 Написать в MAX</button>
+  `;
+
+  openModal("detailModal");
+  patchTelLinksForEnvironment();
+  if (hasPrice && !item.isRent) recalcMortgage(Number(item.price));
+}
+
+function setDetailImg(thumb) {
+  document.getElementById("detailMainImg").src = thumb.dataset.src;
+  thumb.parentNode.querySelectorAll("img").forEach(i => i.classList.remove("active"));
+  thumb.classList.add("active");
+}
+
+function recalcMortgage(price) {
+  const downPct = Number(document.getElementById("calcDownInput").value);
+  const rate = Number(document.getElementById("calcRateInput").value);
+  const years = Number(document.getElementById("calcTermInput").value);
+  const downRub = Math.round(price * downPct / 100);
+  const loan = Math.max(0, price - downRub);
+  const mRate = rate / 12 / 100;
+  const n = years * 12;
+  const monthly = mRate > 0 ? Math.round(loan * (mRate * Math.pow(1 + mRate, n)) / (Math.pow(1 + mRate, n) - 1)) : Math.round(loan / n);
+  document.getElementById("calcDownPct").textContent = downPct;
+  document.getElementById("calcDownRub").textContent = downRub.toLocaleString("ru-RU") + " ₽";
+  document.getElementById("calcRateVal").textContent = rate;
+  document.getElementById("calcTermVal").textContent = years;
+  document.getElementById("calcMonthly").textContent = monthly.toLocaleString("ru-RU") + " ₽/мес";
+}
+
+function sharePostById(id) {
+  const item = currentDisplayMap.get(id);
+  if (!item) return;
+  const txt = `${item.title}\n${formatPrice(item.price, item.isRent)}\n${item.mergedSources[0]?.url || location.href}\nТел: ${config.phoneDisplay}`;
+  if (navigator.share) {
+    navigator.share({ title: item.title, text: txt }).catch(() => {});
+  } else {
+    copyToClipboard(txt);
+    showToast("Описание объекта скопировано");
+  }
+}
+
+/* =========================================================
+   ACTIONS: FILTERS, FAVS, MAX, LEADS
+   ========================================================= */
+function switchView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+  document.getElementById("view-" + name).classList.add("active");
+  document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+function setSourceFilter(src) { activeSourceFilter = src; renderCatalog(); }
+function setTypeFilter(t) { activeTypeFilter = t; renderCatalog(); }
+function toggleDedup(checked) {
+  config.dedupEnabled = checked;
+  saveState();
+  renderCatalog();
+  renderFavorites();
+  showToast(checked ? "Фильтр дублей включён" : "Показаны все посты без склейки");
+}
+function toggleFav(id) {
+  const idx = favIds.indexOf(id);
+  if (idx === -1) { favIds.push(id); showToast("Добавлено в избранное"); }
+  else { favIds.splice(idx, 1); showToast("Убрано из избранного"); }
+  saveState();
+  renderCatalog();
+  renderFavorites();
+}
+
+function openMaxById(id) {
+  const item = currentDisplayMap.get(id);
+  if (item) openMaxModal(`${item.title} — ${formatPrice(item.price, item.isRent)}`);
+  else openMaxModal();
+}
+
+function openMaxModal(contextText = "") {
+  const phone = normalizePhoneRaw(config.phoneRaw);
+  copyToClipboard(phone);
+  const ctxEl = document.getElementById("maxModalContext");
+  ctxEl.innerHTML = contextText
+    ? `Объект: <strong style="color:#fff;">${escapeHtml(contextText)}</strong><br>Номер <strong style="color:var(--yellow);">${escapeHtml(config.phoneDisplay)}</strong> скопирован — откройте MAX и напишите нам.`
+    : `Номер <strong style="color:var(--yellow);">${escapeHtml(config.phoneDisplay)}</strong> скопирован — найдите нас в MAX или перейдите по прямой ссылке.`;
+
+  const directWrap = document.getElementById("maxDirectChannelWrap");
+  if (config.maxUrl && /^https?:\/\//i.test(config.maxUrl)) {
+    directWrap.innerHTML = `<a href="${escapeAttr(config.maxUrl)}" target="_blank" rel="noopener" class="btn btn-max btn-full">Перейти по прямой ссылке MAX ↗</a>`;
+  } else {
+    directWrap.innerHTML = "";
+  }
+  openModal("maxModal");
+}
+
+function copyPhoneAndNotify() {
+  const phone = normalizePhoneRaw(config.phoneRaw);
+  copyToClipboard(phone);
+  showToast("Номер " + (config.phoneDisplay || formatPhonePretty(phone)) + " скопирован");
+}
+
+function copyToClipboard(text) {
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).catch(() => fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text) {
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.position = "fixed";
+  ta.style.opacity = "0";
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try { document.execCommand("copy"); } catch (e) {}
+  document.body.removeChild(ta);
+}
+
+function submitLead(ev, kind) {
+  ev.preventDefault();
+  let lead = { id: Date.now(), kind, date: new Date().toLocaleString("ru-RU") };
+  if (kind.includes("Подбор")) {
+    lead.name = document.getElementById("buyName").value.trim();
+    lead.phone = document.getElementById("buyPhone").value.trim();
+    lead.details = `${document.getElementById("buyType").value} | До ${document.getElementById("buyBudget").value} ₽ | ${document.getElementById("buyPayment").value} | Район: ${document.getElementById("buyDistrict").value || "Любой"} | ${document.getElementById("buyNote").value}`;
+    document.getElementById("buyForm").reset();
+  } else {
+    lead.name = "Собственник";
+    lead.phone = document.getElementById("sellPhone").value.trim();
+    lead.details = `${document.getElementById("sellType").value} | ${document.getElementById("sellAddress").value} | ${document.getElementById("sellArea").value || "—"} | Цена: ${document.getElementById("sellPrice").value} ₽ | ${document.getElementById("sellNote").value}`;
+    document.getElementById("sellForm").reset();
+  }
+  leads.unshift(lead);
+  saveState();
+  renderAdminLists();
+  showToast("✅ Заявка сохранена! Можете также сразу позвонить нам.");
+}
+
+/* =========================================================
+   ADMIN PANEL (SHA-256 PASSWORD, EDIT, IMPORT, EXPORT)
+   ========================================================= */
+function openAdminGate() {
+  openModal("adminModal");
+  if (adminUnlocked) {
+    document.getElementById("adminPinGate").style.display = "none";
+    document.getElementById("adminContent").style.display = "block";
+    fillSettingsForm();
+    renderAdminLists();
+  } else {
+    document.getElementById("adminPinGate").style.display = "block";
+    document.getElementById("adminContent").style.display = "none";
+    const inp = document.getElementById("adminPinInput");
+    inp.value = "";
+    inp.type = "password";
+    setTimeout(() => inp.focus(), 120);
+  }
+}
+
+function toggleAdminPasswordVis() {
+  const inp = document.getElementById("adminPinInput");
+  inp.type = inp.type === "password" ? "text" : "password";
+  document.getElementById("pwToggleBtn").textContent = inp.type === "password" ? "👁" : "🙈";
+}
+
+async function unlockAdmin() {
+  const msgEl = document.getElementById("adminLockMsg");
+  const now = Date.now();
+  if (now < loginCooldownUntil) {
+    const sec = Math.ceil((loginCooldownUntil - now) / 1000);
+    msgEl.style.display = "block";
+    msgEl.textContent = `Слишком много попыток. Повторите через ${sec} сек.`;
+    return;
+  }
+  const val = document.getElementById("adminPinInput").value;
+  if (!val) { showToast("Введите пароль"); return; }
+
+  const enteredHash = await computeSha256(val);
+  if (enteredHash === (config.pinHash || EMBEDDED_CONFIG.pinHash)) {
+    failedLoginCount = 0;
+    msgEl.style.display = "none";
+    adminUnlocked = true;
+    document.getElementById("adminPinGate").style.display = "none";
+    document.getElementById("adminContent").style.display = "block";
+    document.getElementById("adminPinInput").value = "";
+    fillSettingsForm();
+    renderAdminLists();
+  } else {
+    failedLoginCount++;
+    if (failedLoginCount >= 5) {
+      loginCooldownUntil = Date.now() + 15000;
+      failedLoginCount = 0;
+      msgEl.style.display = "block";
+      msgEl.textContent = "5 неверных попыток — пауза 15 секунд.";
+    } else {
+      msgEl.style.display = "block";
+      msgEl.textContent = `Неверный пароль (попытка ${failedLoginCount} из 5).`;
+    }
+    showToast("Неверный пароль");
+  }
+}
+
+function switchAdminTab(tab, btn) {
+  document.querySelectorAll(".admin-tab").forEach(b => b.classList.remove("active"));
+  document.querySelectorAll(".admin-pane").forEach(p => p.classList.remove("active"));
+  btn.classList.add("active");
+  document.getElementById("admin-pane-" + tab).classList.add("active");
+  if (tab === "settings") fillSettingsForm();
+  if (tab === "add" || tab === "leads") renderAdminLists();
+}
+
+function runSmartImport() {
+  const src = document.getElementById("importSource").value;
+  const url = document.getElementById("importUrl").value.trim();
+  const raw = document.getElementById("importText").value.trim();
+  if (!raw) { showToast("Вставьте текст поста"); return; }
+
+  const chunks = raw.split(/\n\s*---+\s*\n/).map(c => c.trim()).filter(Boolean);
+  let count = 0;
+  let noPriceCount = 0;
+  chunks.forEach(chunk => {
+    const parsed = parsePostText(chunk, src, url || getSourceDefaultUrl(src));
+    if (parsed) {
+      rawPosts.unshift(parsed);
+      count++;
+      if (!parsed.price) noPriceCount++;
+    }
+  });
+  saveState();
+  renderAll();
+  document.getElementById("importText").value = "";
+  const dedup = buildDisplayPosts(rawPosts, config.dedupEnabled);
+  appendSyncLog(`Импорт (${getSourceShortName(src)}): добавлено ${count}${noPriceCount ? ` (без цены: ${noPriceCount})` : ""}. Уникальных: ${dedup.items.length}, скрыто дублей: ${dedup.hiddenDuplicates}.`);
+  showToast(`Добавлено: ${count} (дубли склеены)`);
+}
+
+function reparseAllPrices() {
+  if (!rawPosts.length) { showToast("В базе пока нет постов"); return; }
+  let updated = 0;
+  rawPosts.forEach(p => {
+    if (p.manualEdited) return;
+    const info = extractPriceInfo(p.description || p.title || "");
+    if (p.price !== info.price || !!p.isRent !== !!info.isRent) {
+      p.price = info.price;
+      p.isRent = info.isRent;
+      updated++;
+    }
+  });
+  saveState();
+  renderAll();
+  appendSyncLog(`Пересчёт цен завершён: обновлено объектов — ${updated}.`);
+  showToast(updated ? `Пересчитано цен: ${updated}` : "Все цены уже совпадают с текстом постов");
+}
+
+function clearAllPostsConfirm() {
+  if (!rawPosts.length) { showToast("База уже пуста"); return; }
+  if (!confirm("Удалить все загруженные посты из локальной базы?")) return;
+  rawPosts = [];
+  saveState();
+  renderAll();
+  appendSyncLog("База постов очищена.");
+  showToast("База очищена");
+}
+
+function editRawPost(id) {
+  const p = rawPosts.find(x => x.id === id);
+  if (!p) return;
+  document.getElementById("editPostId").value = p.id;
+  document.getElementById("mTitle").value = p.title || "";
+  document.getElementById("mPrice").value = p.price || 0;
+  document.getElementById("mArea").value = p.area || "";
+  document.getElementById("mType").value = p.type || "1-к";
+  document.getElementById("mFloor").value = p.floor || "";
+  document.getElementById("mDistrict").value = p.district || "";
+  document.getElementById("mSource").value = p.source || "tg";
+  document.getElementById("mUrl").value = p.sourceUrl || "";
+  document.getElementById("mIsRent").checked = !!p.isRent;
+  document.getElementById("mDesc").value = p.description || "";
+  document.getElementById("manualFormTitle").textContent = "Редактировать объект";
+  document.getElementById("manualSaveBtn").textContent = "Сохранить изменения";
+  document.getElementById("cancelEditBtn").style.display = "inline-flex";
+  document.getElementById("adminModal").querySelector(".modal-body").scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function resetManualForm() {
+  document.getElementById("editPostId").value = "";
+  ["mTitle", "mPrice", "mArea", "mFloor", "mDistrict", "mUrl", "mDesc"].forEach(id => document.getElementById(id).value = "");
+  document.getElementById("mIsRent").checked = false;
+  document.getElementById("mPhotos").value = "";
+  document.getElementById("manualFormTitle").textContent = "Добавить реальный объект";
+  document.getElementById("manualSaveBtn").textContent = "Сохранить объект";
+  document.getElementById("cancelEditBtn").style.display = "none";
+}
+
+async function saveManualPost() {
+  const editId = document.getElementById("editPostId").value.trim();
+  const title = document.getElementById("mTitle").value.trim();
+  const price = Math.max(0, Number(document.getElementById("mPrice").value) || 0);
+  const area = Math.max(0, Number(document.getElementById("mArea").value) || 0);
+  const type = document.getElementById("mType").value;
+  const floor = document.getElementById("mFloor").value.trim();
+  const district = document.getElementById("mDistrict").value.trim() || "Краснодар";
+  const source = document.getElementById("mSource").value;
+  const sourceUrl = document.getElementById("mUrl").value.trim() || getSourceDefaultUrl(source);
+  const isRent = document.getElementById("mIsRent").checked;
+  const desc = document.getElementById("mDesc").value.trim();
+  if (!title) { showToast("Введите заголовок объекта"); return; }
+
+  const files = document.getElementById("mPhotos").files;
+  const newPhotos = [];
+  for (let i = 0; i < Math.min(files.length, 5); i++) {
+    newPhotos.push(await compressImage(files[i], 900, 0.76));
+  }
+
+  if (editId) {
+    const idx = rawPosts.findIndex(p => p.id === editId);
+    if (idx !== -1) {
+      const old = rawPosts[idx];
+      rawPosts[idx] = {
+        ...old,
+        title, price, area, type, floor, district, source,
+        sourceGroup: getSourceDefaultGroup(source),
+        sourceUrl,
+        isRent,
+        description: desc || title,
+        photos: newPhotos.length ? [...(old.photos || []), ...newPhotos] : (old.photos || []),
+        manualEdited: true
+      };
+    }
+    showToast("Изменения сохранены");
+  } else {
+    rawPosts.unshift({
+      id: `${source}-manual-${Date.now()}`,
+      source,
+      sourceGroup: getSourceDefaultGroup(source),
+      sourceUrl,
+      title, type, price, isRent, area, floor, district,
+      description: desc || title,
+      photos: newPhotos,
+      date: new Date().toISOString(),
+      isNew: true,
+      isDemo: false,
+      manualEdited: true
+    });
+    showToast("Объект добавлен в каталог");
+  }
+
+  saveState();
+  renderAll();
+  resetManualForm();
+}
+
+function compressImage(file, maxW, quality) {
+  return new Promise(resolve => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const canvas = document.createElement("canvas");
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+function deleteRawPost(id) {
+  rawPosts = rawPosts.filter(p => p.id !== id);
+  saveState();
+  renderAll();
+  showToast("Публикация удалена");
+}
+
+function deleteLead(id) {
+  leads = leads.filter(l => String(l.id) !== String(id));
+  saveState();
+  renderAdminLists();
+  showToast("Заявка удалена");
+}
+
+function copyLeadById(id) {
+  const l = leads.find(x => String(x.id) === String(id));
+  if (!l) return;
+  copyToClipboard(`${l.kind}\n${l.name} — ${l.phone}\n${l.details}\n(${l.date})`);
+  showToast("Заявка скопирована");
+}
+
+function renderAdminLists() {
+  const rawCountEl = document.getElementById("rawCountAdmin");
+  if (rawCountEl) rawCountEl.textContent = rawPosts.length;
+  const listEl = document.getElementById("adminPostsList");
+  if (listEl) {
+    listEl.innerHTML = rawPosts.map(p => `
+      <div class="contact-item" style="padding:10px; margin-bottom:7px;">
+        <div style="min-width:0; flex:1;">
+          <div style="font-size:12.5px; font-weight:800; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(p.title)}</div>
+          <div class="small-note">
+            <span class="src-pill ${escapeAttr(p.source)}" style="padding:1px 6px; font-size:10px;">${getSourceShortName(p.source)}</span>
+            ${formatPrice(p.price, p.isRent)}
+          </div>
+        </div>
+        <div style="display:flex; gap:5px; flex-shrink:0;">
+          <button class="btn btn-dark btn-sm" data-id="${escapeAttr(p.id)}" onclick="editRawPost(this.dataset.id)" title="Редактировать" style="padding:6px 9px;">✎</button>
+          <button class="btn btn-dark btn-sm" data-id="${escapeAttr(p.id)}" onclick="deleteRawPost(this.dataset.id)" title="Удалить" style="color:#FF6B73; padding:6px 9px;">✕</button>
+        </div>
+      </div>
+    `).join("") || `<p class="small-note">Публикаций пока нет.</p>`;
+  }
+
+  const leadsCountEl = document.getElementById("leadsCountAdmin");
+  if (leadsCountEl) leadsCountEl.textContent = leads.length;
+  const leadsEl = document.getElementById("adminLeadsList");
+  if (leadsEl) {
+    leadsEl.innerHTML = leads.map(l => {
+      const telNorm = normalizePhoneRaw(l.phone);
+      return `
+      <div class="panel" style="padding:11px; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:4px;">
+          <strong style="color:var(--yellow);">${escapeHtml(l.kind)}</strong>
+          <span style="color:var(--muted);">${escapeHtml(l.date)}</span>
+        </div>
+        <div style="font-size:13.5px; font-weight:800; margin-bottom:4px;">${escapeHtml(l.name)} — <a href="tel:${escapeAttr(telNorm)}" style="color:var(--green);">${escapeHtml(l.phone)}</a></div>
+        <div class="small-note" style="margin-bottom:8px;">${escapeHtml(l.details)}</div>
+        <div style="display:flex; gap:6px;">
+          <a href="tel:${escapeAttr(telNorm)}" class="btn btn-yellow btn-sm" style="flex:1;">📞 Вызов</a>
+          <button class="btn btn-dark btn-sm" data-id="${escapeAttr(l.id)}" onclick="copyLeadById(this.dataset.id)">Копировать</button>
+          <button class="btn btn-dark btn-sm" data-id="${escapeAttr(l.id)}" onclick="deleteLead(this.dataset.id)" style="color:#FF6B73;">✕</button>
+        </div>
+      </div>`;
+    }).join("") || `<div class="empty-state"><p class="small-note" style="margin:0;">Заявок пока нет.</p></div>`;
+  }
+}
+
+function fillSettingsForm() {
+  document.getElementById("sPhone").value = config.phoneDisplay || "+7 (918) 249-26-52";
+  document.getElementById("sMaxUrl").value = config.maxUrl || "";
+  document.getElementById("sTgChannel").value = config.tgChannel || "firstprices";
+  document.getElementById("sVkGroup").value = config.vkGroupId || "244465560";
+  document.getElementById("sVkToken").value = config.vkToken || "";
+  document.getElementById("sMaxFeedUrl").value = config.maxFeedUrl || "";
+  document.getElementById("sDedupThreshold").value = config.dedupThreshold || 55;
+  document.getElementById("sNewPass").value = "";
+  document.getElementById("sNewPass2").value = "";
+  document.getElementById("sAutoSync").checked = !!config.autoSyncOnLoad;
+}
+
+async function saveSettings() {
+  const np1 = document.getElementById("sNewPass").value;
+  const np2 = document.getElementById("sNewPass2").value;
+  if (np1 || np2) {
+    if (np1 !== np2) { showToast("Новые пароли не совпадают"); return; }
+    if (np1.length < 4) { showToast("Пароль должен быть не короче 4 символов"); return; }
+    config.pinHash = await computeSha256(np1);
+  }
+
+  const disp = document.getElementById("sPhone").value.trim() || "+7 (918) 249-26-52";
+  config.phoneDisplay = disp;
+  config.phoneRaw = normalizePhoneRaw(disp);
+  config.maxUrl = document.getElementById("sMaxUrl").value.trim();
+  config.tgChannel = document.getElementById("sTgChannel").value.trim().replace(/^@/, "") || "firstprices";
+  config.vkGroupId = document.getElementById("sVkGroup").value.trim().replace(/\D/g, "") || "244465560";
+  config.vkUrl = `https://vk.ru/club${config.vkGroupId}`;
+  config.vkToken = document.getElementById("sVkToken").value.trim();
+  config.maxFeedUrl = document.getElementById("sMaxFeedUrl").value.trim();
+  config.dedupThreshold = Math.min(90, Math.max(40, Number(document.getElementById("sDedupThreshold").value) || 55));
+  config.autoSyncOnLoad = document.getElementById("sAutoSync").checked;
+
+  document.getElementById("sNewPass").value = "";
+  document.getElementById("sNewPass2").value = "";
+  saveState();
+  renderAll();
+  showToast("✅ Настройки сохранены");
+}
+
+function downloadBlob(content, filename, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function exportPostsJson() {
+  const clean = rawPosts.filter(p => !p.isDemo);
+  downloadBlob(JSON.stringify(clean, null, 2) + "\n", "posts.json", "application/json;charset=utf-8");
+  showToast("Файл posts.json скачан!");
+}
+
+function exportStandaloneHtml() {
+  // Клонируем чистый DOM (закрываем модалки, сбрасываем overflow и блокируем админку)
+  const clone = document.documentElement.cloneNode(true);
+  clone.querySelectorAll(".modal-backdrop").forEach(m => m.classList.remove("open"));
+  const bodyEl = clone.querySelector("body");
+  if (bodyEl) bodyEl.removeAttribute("style");
+  const gate = clone.querySelector("#adminPinGate");
+  const content = clone.querySelector("#adminContent");
+  if (gate) gate.style.display = "block";
+  if (content) content.style.display = "none";
+  const pinInp = clone.querySelector("#adminPinInput");
+  if (pinInp) pinInp.value = "";
+  const toastEl = clone.querySelector("#toast");
+  if (toastEl) { toastEl.classList.remove("show"); toastEl.textContent = ""; }
+  const catalogList = clone.querySelector("#catalogList");
+  if (catalogList) catalogList.innerHTML = "";
+
+  const includeToken = document.getElementById("exportIncludeVkToken")?.checked;
+  const exportCfg = { ...config };
+  delete exportCfg.pin;
+  if (!includeToken) exportCfg.vkToken = "";
+  const exportPosts = rawPosts.filter(p => !p.isDemo);
+
+  const safeJson = obj => JSON.stringify(obj, null, 2).replace(/<\/script/gi, "<\\/script");
+  const docHtml = "<!DOCTYPE html>\n" + clone.outerHTML;
+  const startMarker = "/*__EMBEDDED_STATE_START__*/";
+  const endMarker = "/*__EMBEDDED_STATE_END__*/";
+  const sIdx = docHtml.indexOf(startMarker);
+  const eIdx = docHtml.indexOf(endMarker);
+  if (sIdx === -1 || eIdx === -1) { showToast("Ошибка экспорта"); return; }
+
+  const newBlock = `${startMarker}\nconst EMBEDDED_CONFIG = ${safeJson(exportCfg)};\nconst INITIAL_RAW_POSTS = ${safeJson(exportPosts)};\n${endMarker}`;
+  const finalHtml = docHtml.slice(0, sIdx) + newBlock + docHtml.slice(eIdx + endMarker.length);
+  downloadBlob(finalHtml, "index.html", "text/html;charset=utf-8");
+  showToast("Готовый index.html скачан!");
+}
+
+/* =========================================================
+   HELPERS
+   ========================================================= */
+function openModal(id) { document.getElementById(id).classList.add("open"); document.body.style.overflow = "hidden"; }
+function closeModal(id) {
+  document.getElementById(id).classList.remove("open");
+  const anyOpen = document.querySelector(".modal-backdrop.open");
+  if (!anyOpen) document.body.style.overflow = "";
+}
+function escapeHtml(s) {
+  return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+function escapeAttr(s) { return escapeHtml(s).replace(/`/g, "&#96;"); }
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
+}
+
+/* =========================================================
+   INIT & PWA SERVICE WORKER
+   ========================================================= */
+renderAll();
+const lastSync = localStorage.getItem(STORAGE_KEYS.lastSync);
+if (lastSync) {
+  document.getElementById("syncStatusText").textContent = `Проверено в ${lastSync} • TG + ВК + MAX`;
+}
+if (config.autoSyncOnLoad) {
+  setTimeout(() => syncAllSources(false), 450);
+}
+if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
