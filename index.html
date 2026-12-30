@@ -470,19 +470,124 @@
     }
     .card-media {
       position: relative;
-      height: 205px;
-      background: #1B1B24;
+      height: 215px;
+      background: #0D0D12;
       overflow: hidden;
       cursor: pointer;
     }
-    .card-media img {
+    .card-media.is-video {
+      height: 310px;
+      background: #07070A;
+    }
+    .card-media.is-embed-active {
+      height: auto;
+      min-height: 340px;
+      background: #0E0E13;
+    }
+    .card-media img,
+    .card-media video {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
+      background: #0A0A0E;
+    }
+    .card-media .video-bg-dim {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: blur(8px) brightness(0.45);
+      transform: scale(1.08);
+    }
+    .video-fallback-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 16px;
+      text-align: center;
+      background: linear-gradient(180deg, rgba(10,10,13,0.32), rgba(10,10,13,0.68));
+      z-index: 3;
+    }
+    .play-circle-btn {
+      width: 62px;
+      height: 62px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 214, 0, 0.9);
+      background: rgba(10, 10, 13, 0.78);
+      color: var(--yellow);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+      cursor: pointer;
+      transition: transform 0.14s;
+    }
+    .play-circle-btn:active { transform: scale(0.93); }
+    .video-fallback-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: #fff;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.8);
+    }
+    .video-fallback-sub {
+      font-size: 11px;
+      color: #D2D2E0;
+      background: rgba(10, 10, 13, 0.72);
+      padding: 3px 9px;
+      border-radius: 99px;
+    }
+    .video-controls-bar {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      z-index: 5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .vid-pill-btn {
+      height: 34px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(10, 10, 13, 0.8);
+      backdrop-filter: blur(8px);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .vid-pill-btn:active { transform: scale(0.94); }
+    .vid-pill-btn.unmuted {
+      background: rgba(255, 214, 0, 0.92);
+      color: #0A0A0D;
+      border-color: var(--yellow);
+    }
+    .badge-vid {
+      background: rgba(10, 10, 13, 0.82);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+    }
+    .tg-embed-frame {
+      width: 100%;
+      height: 410px;
+      border: none;
+      display: block;
+      background: #0E0E13;
     }
     .media-badges-top {
       position: absolute;
+      z-index: 5;
       top: 10px; left: 10px; right: 52px;
       display: flex;
       flex-wrap: wrap;
@@ -504,6 +609,7 @@
     .badge-merged { background: rgba(10, 10, 13, 0.85); color: var(--yellow); border: 1px solid rgba(255, 214, 0, 0.45); }
     .fav-btn {
       position: absolute;
+      z-index: 6;
       top: 10px; right: 10px;
       width: 36px; height: 36px;
       border-radius: 50%;
@@ -516,6 +622,7 @@
     .fav-btn.active { background: var(--red); border-color: var(--red); }
     .price-tag {
       position: absolute;
+      z-index: 5;
       bottom: 10px; left: 10px;
       background: rgba(10, 10, 13, 0.88);
       backdrop-filter: blur(8px);
@@ -529,6 +636,7 @@
     .price-sqm { font-size: 11px; color: #D4D4E0; margin-top: 1px; }
     .photo-count {
       position: absolute;
+      z-index: 5;
       bottom: 10px; right: 10px;
       background: rgba(10, 10, 13, 0.78);
       padding: 4px 8px;
@@ -799,11 +907,42 @@
       position: relative;
       border-radius: 16px;
       overflow: hidden;
-      height: 230px;
-      background: #1A1A24;
+      height: 245px;
+      background: #0D0D12;
       margin-bottom: 12px;
     }
-    .gallery-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .gallery-wrap.is-video {
+      height: auto;
+      min-height: 280px;
+      max-height: 62vh;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .gallery-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-wrap video {
+      width: 100%;
+      max-height: 62vh;
+      object-fit: contain;
+      display: block;
+      background: #000;
+    }
+    .gallery-thumb-vid {
+      width: 58px; height: 44px;
+      border-radius: 8px;
+      background: #1C1C28;
+      border: 2px solid transparent;
+      color: var(--yellow);
+      font-size: 11px;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .gallery-thumb-vid.active { border-color: var(--yellow); background: #262636; }
     .gallery-thumbs {
       display: flex;
       gap: 6px;
@@ -1645,16 +1784,23 @@ async function computeSha256(str) {
    STATE & STORAGE (с очисткой старых демо-данных kd_v4)
    ========================================================= */
 const STORAGE_KEYS = {
-  config: "kd_v6_config",
-  posts: "kd_v6_raw_posts",
-  favs: "kd_v6_favs",
-  leads: "kd_v6_leads",
-  lastSync: "kd_v6_last_sync"
+  config: "kd_v7_config",
+  posts: "kd_v7_raw_posts",
+  favs: "kd_v7_favs",
+  leads: "kd_v7_leads",
+  lastSync: "kd_v7_last_sync"
 };
 
 function purgeLegacyDemoStorage() {
   try {
+    // Переносим настройки, избранное и заявки из kd_v6, но посты перекачиваем заново уже с видео
+    [["kd_v6_config", STORAGE_KEYS.config], ["kd_v6_favs", STORAGE_KEYS.favs], ["kd_v6_leads", STORAGE_KEYS.leads]].forEach(([oldK, newK]) => {
+      if (!localStorage.getItem(newK) && localStorage.getItem(oldK)) {
+        localStorage.setItem(newK, localStorage.getItem(oldK));
+      }
+    });
     [
+      "kd_v6_raw_posts", "kd_v6_last_sync",
       "kd_v5_raw_posts", "kd_v5_config", "kd_v5_last_sync",
       "kd_v4_raw_posts", "kd_v4_config", "kd_v4_last_sync",
       "kd_v3_raw_posts", "kd_v2_raw_posts"
@@ -1889,7 +2035,13 @@ function buildDisplayPosts(posts, dedupOn) {
       date: post.date
     };
     if (!matchedGroup) {
-      groups.push({ primary: { ...post }, mergedSources: [srcEntry], photos: [...(post.photos || [])], duplicateCount: 0 });
+      groups.push({
+        primary: { ...post },
+        mergedSources: [srcEntry],
+        photos: [...(post.photos || [])],
+        videos: [...(post.videos || [])],
+        duplicateCount: 0
+      });
     } else {
       hiddenDuplicates++;
       matchedGroup.duplicateCount++;
@@ -1905,6 +2057,12 @@ function buildDisplayPosts(posts, dedupOn) {
         matchedGroup.primary.price = post.price;
       }
       (post.photos || []).forEach(ph => { if (ph && !matchedGroup.photos.includes(ph)) matchedGroup.photos.push(ph); });
+      (post.videos || []).forEach(vd => { if (vd && !matchedGroup.videos.includes(vd)) matchedGroup.videos.push(vd); });
+      if (post.hasVideo) matchedGroup.primary.hasVideo = true;
+      if (!matchedGroup.primary.videoPoster && post.videoPoster) matchedGroup.primary.videoPoster = post.videoPoster;
+      if (!matchedGroup.primary.videoDuration && post.videoDuration) matchedGroup.primary.videoDuration = post.videoDuration;
+      if (!matchedGroup.primary.tgPost && post.tgPost) matchedGroup.primary.tgPost = post.tgPost;
+      if (!matchedGroup.primary.embedUrl && post.embedUrl) matchedGroup.primary.embedUrl = post.embedUrl;
       if (post.isNew) matchedGroup.primary.isNew = true;
     }
   }
@@ -1912,7 +2070,14 @@ function buildDisplayPosts(posts, dedupOn) {
   const orderRank = { tg: 1, vk: 2, max: 3 };
   const items = groups.map(g => {
     g.mergedSources.sort((a, b) => (orderRank[a.source] || 9) - (orderRank[b.source] || 9));
-    return { ...g.primary, photos: g.photos, mergedSources: g.mergedSources, duplicateCount: g.duplicateCount };
+    return {
+      ...g.primary,
+      photos: g.photos,
+      videos: g.videos,
+      hasVideo: Boolean(g.primary.hasVideo || g.videos.length || g.primary.embedUrl),
+      mergedSources: g.mergedSources,
+      duplicateCount: g.duplicateCount
+    };
   });
   return { items, hiddenDuplicates };
 }
@@ -2050,7 +2215,7 @@ function isRealEstatePost(text) {
   return !!(text && text.length >= 18 && /(кварт|студи|дом|участ|жк|м²|м2|кв\.|₽|руб|млн|этаж|комн|ремонт|ипотек|аренд|евро|соток|таунхаус|новострой|вторичк|прода[её])/i.test(text));
 }
 
-function parsePostText(rawText, source, sourceUrl, photos = [], dateStr = null, customId = null) {
+function parsePostText(rawText, source, sourceUrl, photos = [], dateStr = null, customId = null, mediaMeta = {}) {
   const text = (rawText || "").trim();
   if (!text) return null;
 
@@ -2103,6 +2268,13 @@ function parsePostText(rawText, source, sourceUrl, photos = [], dateStr = null, 
     district,
     description: text,
     photos: photos || [],
+    videos: (mediaMeta && mediaMeta.videos) ? mediaMeta.videos : [],
+    hasVideo: Boolean(mediaMeta && (mediaMeta.hasVideo || (mediaMeta.videos && mediaMeta.videos.length) || mediaMeta.embedUrl)),
+    videoPoster: (mediaMeta && mediaMeta.videoPoster) ? mediaMeta.videoPoster : "",
+    videoDuration: (mediaMeta && mediaMeta.videoDuration) ? mediaMeta.videoDuration : "",
+    videoTooBig: Boolean(mediaMeta && mediaMeta.videoTooBig),
+    tgPost: (mediaMeta && mediaMeta.tgPost) ? mediaMeta.tgPost : "",
+    embedUrl: (mediaMeta && mediaMeta.embedUrl) ? mediaMeta.embedUrl : "",
     date: dateStr || new Date().toISOString(),
     isNew: true,
     isDemo: false
@@ -2131,7 +2303,13 @@ function mergeIncomingPost(parsed) {
     ...parsed,
     price: (old.manualEdited ? old.price : (parsed.price || old.price || 0)),
     title: old.manualEdited ? old.title : parsed.title,
-    photos: (parsed.photos && parsed.photos.length) ? parsed.photos : (old.photos || [])
+    photos: (parsed.photos && parsed.photos.length) ? parsed.photos : (old.photos || []),
+    videos: (parsed.videos && parsed.videos.length) ? parsed.videos : (old.videos || []),
+    hasVideo: Boolean(parsed.hasVideo || (parsed.videos && parsed.videos.length) || old.hasVideo || (old.videos && old.videos.length)),
+    videoPoster: parsed.videoPoster || old.videoPoster || "",
+    videoDuration: parsed.videoDuration || old.videoDuration || "",
+    tgPost: parsed.tgPost || old.tgPost || "",
+    embedUrl: parsed.embedUrl || old.embedUrl || ""
   };
   return false;
 }
@@ -2206,25 +2384,43 @@ async function syncTelegram() {
     const text = extractTextWithBreaks(textEl);
     if (!isRealEstatePost(text)) return;
 
+    const videos = [];
+    wrap.querySelectorAll("video[src], video source[src]").forEach(el => {
+      const s = el.getAttribute("src");
+      if (s && /^https?:\/\//i.test(s) && !videos.includes(s)) videos.push(s);
+    });
+    const hasVideo = videos.length > 0 || !!wrap.querySelector(".tgme_widget_message_video, .tgme_widget_message_video_wrap, .tgme_widget_message_video_player, .tgme_widget_message_roundvideo_wrap");
+    const videoTooBig = hasVideo && !videos.length && !!wrap.querySelector(".message_media_not_supported");
+    const durEl = wrap.querySelector(".message_video_duration");
+    const videoDuration = durEl ? durEl.textContent.trim() : "";
+
     const photos = [];
     wrap.querySelectorAll(".tgme_widget_message_photo_wrap").forEach(a => {
       const style = a.getAttribute("style") || "";
       const m = style.match(/url\(['"]?(https?:\/\/[^'")]+)['"]?\)/i);
       if (m && m[1] && !photos.includes(m[1])) photos.push(m[1]);
     });
-    if (!photos.length) {
-      wrap.querySelectorAll(".tgme_widget_message_video_thumb").forEach(v => {
+
+    let videoPoster = "";
+    const vidWithPoster = wrap.querySelector("video[poster]");
+    if (vidWithPoster) videoPoster = vidWithPoster.getAttribute("poster") || "";
+    if (!videoPoster) {
+      wrap.querySelectorAll(".tgme_widget_message_video_thumb, .tgme_widget_message_roundvideo_thumb").forEach(v => {
+        if (videoPoster) return;
         const style = v.getAttribute("style") || "";
         const m = style.match(/url\(['"]?(https?:\/\/[^'")]+)['"]?\)/i);
-        if (m && m[1] && !photos.includes(m[1])) photos.push(m[1]);
+        if (m && m[1]) videoPoster = m[1];
       });
     }
+    if (!photos.length && videoPoster && !videoTooBig) photos.push(videoPoster);
 
     const timeEl = wrap.querySelector("time[datetime]");
     const dateStr = timeEl ? timeEl.getAttribute("datetime") : new Date().toISOString();
     const postUrl = postAttr ? `https://t.me/${postAttr}` : `https://t.me/${channel}`;
 
-    const parsed = parsePostText(text, "tg", postUrl, photos, dateStr, postId);
+    const parsed = parsePostText(text, "tg", postUrl, photos, dateStr, postId, {
+      videos, hasVideo, videoPoster, videoDuration, videoTooBig, tgPost: postAttr || ""
+    });
     if (parsed && mergeIncomingPost(parsed)) added++;
   });
   appendSyncLog(`Telegram (@${channel}): обработано ${wraps.length}, новых объектов: ${added}.`);
@@ -2261,19 +2457,39 @@ function syncVKJsonp() {
         const text = (item.text || "").trim();
         if (!isRealEstatePost(text)) return;
         const photos = [];
+        const videos = [];
+        let hasVideo = false, videoPoster = "", videoDuration = "", embedUrl = "";
         (item.attachments || []).forEach(att => {
           if (att.type === "photo" && att.photo && att.photo.sizes) {
             const best = att.photo.sizes.slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0];
             if (best && best.url && !photos.includes(best.url)) photos.push(best.url);
-          } else if (att.type === "video" && att.video && att.video.image) {
-            const best = att.video.image.slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0];
-            if (best && best.url && !photos.includes(best.url)) photos.push(best.url);
+          } else if (att.type === "video" && att.video) {
+            hasVideo = true;
+            if (att.video.image) {
+              const best = att.video.image.slice().sort((a, b) => (b.width || 0) - (a.width || 0))[0];
+              if (best && best.url) {
+                if (!videoPoster) videoPoster = best.url;
+                if (!photos.includes(best.url)) photos.push(best.url);
+              }
+            }
+            if (!embedUrl && att.video.player) embedUrl = att.video.player;
+            if (!videoDuration && att.video.duration) {
+              const s = Number(att.video.duration) || 0;
+              if (s > 0) videoDuration = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+            }
+            if (att.video.files) {
+              const f = att.video.files;
+              const vurl = f.mp4_720 || f.mp4_480 || f.mp4_360 || f.mp4_240;
+              if (vurl && !videos.includes(vurl)) videos.push(vurl);
+            }
           }
         });
         const postId = `vk-live-${groupId}-${item.id}`;
         const postUrl = `https://vk.ru/wall-${groupId}_${item.id}`;
         const dateStr = item.date ? new Date(item.date * 1000).toISOString() : new Date().toISOString();
-        const parsed = parsePostText(text, "vk", postUrl, photos, dateStr, postId);
+        const parsed = parsePostText(text, "vk", postUrl, photos, dateStr, postId, {
+          videos, hasVideo, videoPoster, videoDuration, embedUrl
+        });
         if (parsed && mergeIncomingPost(parsed)) added++;
       });
       appendSyncLog(`ВКонтакте (club${groupId}): проверено ${data.response.items.length}, новых: ${added}.`);
@@ -2528,15 +2744,144 @@ function renderCatalog() {
   }
 
   container.innerHTML = filtered.map(item => renderCardHtml(item)).join("");
+  initFeedVideoAutoplay();
+}
+
+function getTgPostSlug(item) {
+  if (item.tgPost) return item.tgPost;
+  const srcList = item.mergedSources || [];
+  for (const s of srcList) {
+    const m = (s.url || "").match(/t\.me\/([A-Za-z0-9_]+\/\d+)/i);
+    if (m) return m[1];
+  }
+  const m2 = (item.sourceUrl || "").match(/t\.me\/([A-Za-z0-9_]+\/\d+)/i);
+  return m2 ? m2[1] : "";
+}
+
+function getInlineEmbedUrl(item) {
+  if (item.embedUrl) return item.embedUrl;
+  const slug = getTgPostSlug(item);
+  if (slug) return `https://t.me/${slug}?embed=1&dark=1&single=1`;
+  return "";
+}
+
+let feedVideoObserver = null;
+function initFeedVideoAutoplay() {
+  if (feedVideoObserver) {
+    feedVideoObserver.disconnect();
+    feedVideoObserver = null;
+  }
+  const vids = document.querySelectorAll("video.auto-feed-video");
+  if (!vids.length) return;
+
+  if ("IntersectionObserver" in window) {
+    feedVideoObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const v = entry.target;
+        if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+          if (v.dataset.src && !v.getAttribute("src")) {
+            v.src = v.dataset.src;
+          }
+          const p = v.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } else {
+          if (!v.paused) v.pause();
+        }
+      });
+    }, { threshold: [0.1, 0.35, 0.6] });
+
+    vids.forEach(v => feedVideoObserver.observe(v));
+  } else {
+    vids.forEach(v => {
+      if (v.dataset.src && !v.getAttribute("src")) v.src = v.dataset.src;
+      const p = v.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    });
+  }
+}
+
+function toggleCardMute(btn) {
+  const wrap = btn.closest(".card-media");
+  const vid = wrap ? wrap.querySelector("video") : null;
+  if (!vid) return;
+  const willUnmute = vid.muted;
+  // Если включаем звук на одном видео, приглушаем остальные в ленте
+  if (willUnmute) {
+    document.querySelectorAll("video.auto-feed-video").forEach(other => {
+      if (other !== vid) {
+        other.muted = true;
+        const ob = other.closest(".card-media")?.querySelector(".vid-mute-btn");
+        if (ob) { ob.textContent = "🔇"; ob.classList.remove("unmuted"); }
+      }
+    });
+  }
+  vid.muted = !willUnmute;
+  if (vid.paused) {
+    const p = vid.play();
+    if (p && typeof p.catch === "function") p.catch(() => {});
+  }
+  btn.textContent = vid.muted ? "🔇" : "🔊";
+  btn.classList.toggle("unmuted", !vid.muted);
+}
+
+function handleCardVideoError(vid) {
+  const wrap = vid.closest(".card-media");
+  if (!wrap || wrap.dataset.fallbackShown === "1") return;
+  wrap.dataset.fallbackShown = "1";
+  const id = wrap.dataset.id;
+  const item = currentDisplayMap.get(id);
+  const poster = vid.getAttribute("poster") || (item && (item.videoPoster || (item.photos && item.photos[0]))) || (item ? makePlaceholderSvg(item) : "");
+  const embed = item ? getInlineEmbedUrl(item) : "";
+  const dur = (item && item.videoDuration) ? ` (${escapeHtml(item.videoDuration)})` : "";
+  vid.style.display = "none";
+  const ctrl = wrap.querySelector(".video-controls-bar");
+  if (ctrl) ctrl.style.display = "none";
+  const ov = document.createElement("div");
+  ov.className = "video-fallback-overlay";
+  ov.innerHTML = `
+    <button type="button" class="play-circle-btn" onclick="event.stopPropagation(); activateCardEmbed(this.closest('.card-media'))" aria-label="Запустить видео">
+      <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+    </button>
+    <div class="video-fallback-label">▶ Видео-обзор${dur}</div>
+    <div class="video-fallback-sub">${embed ? "Нажмите ▶ чтобы включить плеер прямо здесь" : "Откройте в Telegram для просмотра"}</div>
+  `;
+  if (poster) {
+    const bg = document.createElement("img");
+    bg.className = "video-bg-dim";
+    bg.src = poster;
+    wrap.insertBefore(bg, wrap.firstChild);
+  }
+  wrap.appendChild(ov);
+}
+
+function activateCardEmbed(wrap) {
+  if (!wrap) return;
+  const id = wrap.dataset.id;
+  const item = currentDisplayMap.get(id);
+  if (!item) return;
+  const embedUrl = getInlineEmbedUrl(item);
+  if (!embedUrl) {
+    window.open(item.sourceUrl || getSourceDefaultUrl(item.source), "_blank", "noopener");
+    return;
+  }
+  wrap.classList.add("is-embed-active");
+  wrap.removeAttribute("onclick");
+  wrap.innerHTML = `
+    <iframe class="tg-embed-frame" src="${escapeAttr(embedUrl)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe>
+  `;
 }
 
 function renderCardHtml(item) {
   const isFav = favIds.includes(item.id);
   const fallback = makePlaceholderSvg(item);
-  const cover = (item.photos && item.photos.length) ? item.photos[0] : fallback;
+  const directVideos = (item.videos || []).filter(Boolean);
+  const hasDirectVideo = directVideos.length > 0;
+  const isVideoPost = Boolean(hasDirectVideo || item.hasVideo || item.embedUrl);
+  const cover = item.videoPoster || ((item.photos && item.photos.length) ? item.photos[0] : fallback);
   const hasPrice = Number(item.price) > 0;
   const sqm = (hasPrice && !item.isRent && item.area) ? Math.round(item.price / item.area).toLocaleString("ru-RU") + " ₽/м²" : "";
   const telHref = "tel:" + normalizePhoneRaw(config.phoneRaw);
+  const durBadge = item.videoDuration ? `<span class="badge badge-vid">🎬 ${escapeHtml(item.videoDuration)}</span>` : (isVideoPost ? `<span class="badge badge-vid">🎬 Видео</span>` : "");
 
   const sourcesHtml = item.mergedSources.map(s => `
     <a href="${escapeAttr(s.url)}" target="_blank" rel="noopener" class="src-pill ${s.source}" onclick="event.stopPropagation()" title="Открыть в ${escapeAttr(s.group)}">
@@ -2548,12 +2893,47 @@ function renderCardHtml(item) {
     ? `<span class="badge badge-merged">🛡 Из ${item.mergedSources.length} групп</span>`
     : "";
 
+  let mediaHtml = "";
+  if (hasDirectVideo) {
+    // Прямое HTML5-видео с автозапуском при прокрутке (IntersectionObserver)
+    mediaHtml = `
+      <video class="auto-feed-video"
+        data-src="${escapeAttr(directVideos[0])}"
+        src="${escapeAttr(directVideos[0])}"
+        poster="${escapeAttr(cover)}"
+        autoplay muted loop playsinline webkit-playsinline preload="metadata"
+        onerror="handleCardVideoError(this)"></video>
+      <div class="video-controls-bar">
+        <button type="button" class="vid-pill-btn vid-mute-btn" onclick="event.stopPropagation(); toggleCardMute(this)" title="Включить или выключить звук" aria-label="Звук">🔇</button>
+      </div>
+    `;
+  } else if (isVideoPost) {
+    // Видео больше 20 МБ (Telegram не отдаёт прямой mp4 в t.me/s) — вместо размытой картинки показываем аккуратный запуск плеера
+    const embedUrl = getInlineEmbedUrl(item);
+    mediaHtml = `
+      <img class="video-bg-dim" src="${escapeAttr(cover)}" data-fallback="${escapeAttr(fallback)}" alt="${escapeAttr(item.title)}" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
+      <div class="video-fallback-overlay">
+        <button type="button" class="play-circle-btn" onclick="event.stopPropagation(); activateCardEmbed(this.closest('.card-media'))" aria-label="Смотреть видео">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        </button>
+        <div class="video-fallback-label">▶ Смотреть видео-обзор${item.videoDuration ? " • " + escapeHtml(item.videoDuration) : ""}</div>
+        <div class="video-fallback-sub">${embedUrl ? "Запустится прямо здесь на сайте" : "Открыть видео в канале"}</div>
+      </div>
+    `;
+  } else {
+    mediaHtml = `
+      <img src="${escapeAttr(cover)}" data-fallback="${escapeAttr(fallback)}" alt="${escapeAttr(item.title)}" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
+      ${item.photos && item.photos.length > 1 ? `<span class="photo-count">📷 ${item.photos.length}</span>` : ""}
+    `;
+  }
+
   return `
     <article class="card">
-      <div class="card-media" data-id="${escapeAttr(item.id)}" onclick="openDetail(this.dataset.id)">
-        <img src="${escapeAttr(cover)}" data-fallback="${escapeAttr(fallback)}" alt="${escapeAttr(item.title)}" loading="lazy" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
+      <div class="card-media ${isVideoPost ? "is-video" : ""}" data-id="${escapeAttr(item.id)}" onclick="openDetail(this.dataset.id)">
+        ${mediaHtml}
         <div class="media-badges-top">
           ${item.isRent ? `<span class="badge badge-rent">АРЕНДА</span>` : (item.isNew ? `<span class="badge badge-sos">SOS • НОВЫЙ</span>` : `<span class="badge badge-real">✅ Реальный</span>`)}
+          ${durBadge}
           ${mergedBadge}
         </div>
         <button class="fav-btn ${isFav ? "active" : ""}" data-id="${escapeAttr(item.id)}" onclick="event.stopPropagation(); toggleFav(this.dataset.id)" aria-label="В избранное">
@@ -2563,7 +2943,6 @@ function renderCardHtml(item) {
           <div class="price-main">${formatPrice(item.price, item.isRent)}</div>
           ${sqm ? `<div class="price-sqm">${sqm}</div>` : ""}
         </div>
-        ${item.photos && item.photos.length > 1 ? `<span class="photo-count">📷 ${item.photos.length}</span>` : ""}
       </div>
 
       <div class="source-strip">
@@ -2604,6 +2983,7 @@ function renderFavorites() {
     return;
   }
   list.innerHTML = favItems.map(it => renderCardHtml(it)).join("");
+  initFeedVideoAutoplay();
 }
 
 /* =========================================================
@@ -2614,21 +2994,50 @@ function openDetail(id) {
   if (!item) return;
 
   const fallback = makePlaceholderSvg(item);
-  const photos = (item.photos && item.photos.length) ? item.photos : [fallback];
+  const directVideos = (item.videos || []).filter(Boolean);
+  const photos = (item.photos && item.photos.length) ? item.photos : [];
+  const embedUrl = getInlineEmbedUrl(item);
+  const isVideoPost = Boolean(directVideos.length || item.hasVideo || embedUrl);
+  const poster = item.videoPoster || photos[0] || fallback;
   const hasPrice = Number(item.price) > 0;
   const sqm = (hasPrice && !item.isRent && item.area) ? Math.round(item.price / item.area).toLocaleString("ru-RU") + " ₽/м²" : "—";
   const telHref = "tel:" + normalizePhoneRaw(config.phoneRaw);
 
+  // Приостанавливаем видео в ленте, пока открыто окно объекта
+  document.querySelectorAll("video.auto-feed-video").forEach(v => { if (!v.paused) v.pause(); });
+
+  let detailMediaHtml = "";
+  if (directVideos.length) {
+    detailMediaHtml = `
+      <div class="gallery-wrap is-video" id="detailMediaBox">
+        <video id="detailMainVideo" src="${escapeAttr(directVideos[0])}" poster="${escapeAttr(poster)}" controls autoplay muted loop playsinline webkit-playsinline preload="auto"
+          onerror="switchDetailToEmbed('${escapeAttr(embedUrl)}', '${escapeAttr(item.sourceUrl || "")}')"></video>
+      </div>`;
+  } else if (isVideoPost && embedUrl) {
+    detailMediaHtml = `
+      <div class="gallery-wrap is-video" id="detailMediaBox" style="max-height:none; display:block;">
+        <iframe class="tg-embed-frame" src="${escapeAttr(embedUrl)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      </div>`;
+  } else {
+    const imgSrc = photos[0] || fallback;
+    detailMediaHtml = `
+      <div class="gallery-wrap" id="detailMediaBox">
+        <img id="detailMainImg" src="${escapeAttr(imgSrc)}" data-fallback="${escapeAttr(fallback)}" alt="" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
+      </div>`;
+  }
+
+  const totalMediaItems = directVideos.length + photos.length;
+  const thumbsHtml = totalMediaItems > 1 ? `
+    <div class="gallery-thumbs">
+      ${directVideos.map((v, idx) => `<button type="button" class="gallery-thumb-vid ${idx === 0 ? "active" : ""}" data-src="${escapeAttr(v)}" data-poster="${escapeAttr(poster)}" onclick="setDetailVideo(this)">▶ ${idx + 1}</button>`).join("")}
+      ${photos.map((p, idx) => `<img src="${escapeAttr(p)}" data-src="${escapeAttr(p)}" class="${(!directVideos.length && idx === 0) ? "active" : ""}" onclick="setDetailImg(this)" />`).join("")}
+    </div>
+  ` : "";
+
   document.getElementById("detailHeaderTitle").textContent = item.title;
   document.getElementById("detailBody").innerHTML = `
-    <div class="gallery-wrap">
-      <img id="detailMainImg" src="${escapeAttr(photos[0])}" data-fallback="${escapeAttr(fallback)}" alt="" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
-    </div>
-    ${photos.length > 1 ? `
-      <div class="gallery-thumbs">
-        ${photos.map((p, idx) => `<img src="${escapeAttr(p)}" data-src="${escapeAttr(p)}" class="${idx === 0 ? "active" : ""}" onclick="setDetailImg(this)" />`).join("")}
-      </div>
-    ` : ""}
+    ${detailMediaHtml}
+    ${thumbsHtml}
 
     <div style="display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin-bottom:10px;">
       <div style="font-size:22px; font-weight:900; color:${hasPrice ? "var(--yellow)" : "#F1F1F7"};">${formatPrice(item.price, item.isRent)}</div>
@@ -2694,9 +3103,35 @@ function openDetail(id) {
 }
 
 function setDetailImg(thumb) {
-  document.getElementById("detailMainImg").src = thumb.dataset.src;
-  thumb.parentNode.querySelectorAll("img").forEach(i => i.classList.remove("active"));
+  const box = document.getElementById("detailMediaBox");
+  if (!box) return;
+  box.classList.remove("is-video");
+  box.removeAttribute("style");
+  box.innerHTML = `<img id="detailMainImg" src="${escapeAttr(thumb.dataset.src)}" alt="" />`;
+  thumb.parentNode.querySelectorAll("img, button").forEach(i => i.classList.remove("active"));
   thumb.classList.add("active");
+}
+
+function setDetailVideo(btn) {
+  const box = document.getElementById("detailMediaBox");
+  if (!box) return;
+  box.classList.add("is-video");
+  box.removeAttribute("style");
+  box.innerHTML = `<video id="detailMainVideo" src="${escapeAttr(btn.dataset.src)}" poster="${escapeAttr(btn.dataset.poster || "")}" controls autoplay muted loop playsinline webkit-playsinline preload="auto"></video>`;
+  btn.parentNode.querySelectorAll("img, button").forEach(i => i.classList.remove("active"));
+  btn.classList.add("active");
+}
+
+function switchDetailToEmbed(embedUrl, sourceUrl) {
+  const box = document.getElementById("detailMediaBox");
+  if (!box) return;
+  if (embedUrl) {
+    box.style.maxHeight = "none";
+    box.style.display = "block";
+    box.innerHTML = `<iframe class="tg-embed-frame" src="${escapeAttr(embedUrl)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+  } else if (sourceUrl) {
+    box.innerHTML = `<div style="padding:28px; text-align:center;"><a href="${escapeAttr(sourceUrl)}" target="_blank" rel="noopener" class="btn btn-tg">Открыть видео в канале ↗</a></div>`;
+  }
 }
 
 function recalcMortgage(price) {
@@ -2734,6 +3169,11 @@ function switchView(name) {
   document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
   document.getElementById("view-" + name).classList.add("active");
   document.querySelectorAll(".nav-item").forEach(b => b.classList.toggle("active", b.dataset.view === name));
+  if (name !== "catalog" && name !== "favs") {
+    document.querySelectorAll("video.auto-feed-video").forEach(v => { if (!v.paused) v.pause(); });
+  } else {
+    setTimeout(initFeedVideoAutoplay, 120);
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 function setSourceFilter(src) { activeSourceFilter = src; renderCatalog(); }
@@ -3222,9 +3662,17 @@ function exportStandaloneHtml() {
    ========================================================= */
 function openModal(id) { document.getElementById(id).classList.add("open"); document.body.style.overflow = "hidden"; }
 function closeModal(id) {
-  document.getElementById(id).classList.remove("open");
+  const modalEl = document.getElementById(id);
+  if (id === "detailModal" && modalEl) {
+    modalEl.querySelectorAll("video").forEach(v => { v.pause(); v.removeAttribute("src"); v.load(); });
+    modalEl.querySelectorAll("iframe").forEach(f => f.remove());
+  }
+  modalEl.classList.remove("open");
   const anyOpen = document.querySelector(".modal-backdrop.open");
-  if (!anyOpen) document.body.style.overflow = "";
+  if (!anyOpen) {
+    document.body.style.overflow = "";
+    initFeedVideoAutoplay();
+  }
 }
 function escapeHtml(s) {
   return String(s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
