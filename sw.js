@@ -1,4 +1,4 @@
-const CACHE_NAME = "kd-v6-shell";
+const CACHE_NAME = "kd-v8-shell";
 const SHELL_ASSETS = ["./", "./index.html", "./manifest.json", "./icon-192.png", "./icon-512.png"];
 
 self.addEventListener("install", (event) => {
@@ -21,10 +21,13 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   if (url.origin !== self.location.origin) return;
+  if (url.pathname.endsWith("posts.json") || url.pathname.endsWith(".mp4") || url.pathname.endsWith(".webm")) {
+    return;
+  }
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res && res.ok && !url.pathname.endsWith("posts.json")) {
+        if (res && res.ok) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
         }

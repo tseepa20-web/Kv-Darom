@@ -1502,7 +1502,7 @@
             <p class="small-note" style="margin:0 0 10px;">
               <strong>Telegram (@firstprices):</strong> подтягивается напрямую с публичной ленты канала (а также из <code>posts.json</code> при работе GitHub Actions).<br>
               <strong>ВКонтакте (club244465560):</strong> вставьте сервисный ключ ВК во вкладке «Настройки» или в GitHub Secrets (<code>VK_TOKEN</code>).<br>
-              <strong>MAX:</strong> подключите JSON-ленту или используйте «Быстрый импорт» ниже.<br>
+              <strong>MAX:</strong> обычная ссылка <code>max.ru/join/...</code> работает только для кнопки перехода. Для автозагрузки постов добавьте <code>MAX_BOT_TOKEN</code> (от <code>@MasterBot</code> в MAX) в GitHub Secrets или используйте «Быстрый импорт» ниже.<br>
               <strong style="color:var(--green);">Парсер цен</strong> игнорирует телефоны, маткапитал, первый взнос и лимиты ипотеки — если цена не указана, ставится «Цена по запросу».
             </p>
             <div class="grid-2" style="margin-bottom:8px;">
@@ -1636,7 +1636,7 @@
             <input id="sPhone" placeholder="+7 (918) 249-26-52" />
           </div>
           <div class="field">
-            <label>Полная ссылка на канал/чат MAX</label>
+            <label>Ссылка на канал/чат MAX (для кнопки «Написать в MAX» на сайте)</label>
             <input id="sMaxUrl" placeholder="https://max.ru/join/..." />
           </div>
           <div class="field">
@@ -1652,8 +1652,8 @@
             <input id="sVkToken" type="password" autocomplete="off" placeholder="vk1.a... (храните лучше в GitHub Secrets)" />
           </div>
           <div class="field">
-            <label>URL JSON-ленты для MAX (необязательно)</label>
-            <input id="sMaxFeedUrl" placeholder="https://.../max-posts.json" />
+            <label>JSON / RSS лента MAX (НЕ вставляйте сюда max.ru/join/... — автосбор из MAX идёт через MAX_BOT_TOKEN в GitHub Secrets)</label>
+            <input id="sMaxFeedUrl" placeholder="https://.../max-feed.json (или оставьте пустым)" />
           </div>
           <div class="field">
             <label>Порог анти-дубля (%)</label>
@@ -1784,22 +1784,26 @@ async function computeSha256(str) {
    STATE & STORAGE (с очисткой старых демо-данных kd_v4)
    ========================================================= */
 const STORAGE_KEYS = {
-  config: "kd_v7_config",
-  posts: "kd_v7_raw_posts",
-  favs: "kd_v7_favs",
-  leads: "kd_v7_leads",
-  lastSync: "kd_v7_last_sync"
+  config: "kd_v8_config",
+  posts: "kd_v8_raw_posts",
+  favs: "kd_v8_favs",
+  leads: "kd_v8_leads",
+  lastSync: "kd_v8_last_sync"
 };
 
 function purgeLegacyDemoStorage() {
   try {
-    // Переносим настройки, избранное и заявки из kd_v6, но посты перекачиваем заново уже с видео
-    [["kd_v6_config", STORAGE_KEYS.config], ["kd_v6_favs", STORAGE_KEYS.favs], ["kd_v6_leads", STORAGE_KEYS.leads]].forEach(([oldK, newK]) => {
+    [
+      ["kd_v7_config", STORAGE_KEYS.config], ["kd_v6_config", STORAGE_KEYS.config],
+      ["kd_v7_favs", STORAGE_KEYS.favs], ["kd_v6_favs", STORAGE_KEYS.favs],
+      ["kd_v7_leads", STORAGE_KEYS.leads], ["kd_v6_leads", STORAGE_KEYS.leads]
+    ].forEach(([oldK, newK]) => {
       if (!localStorage.getItem(newK) && localStorage.getItem(oldK)) {
         localStorage.setItem(newK, localStorage.getItem(oldK));
       }
     });
     [
+      "kd_v7_raw_posts", "kd_v7_last_sync",
       "kd_v6_raw_posts", "kd_v6_last_sync",
       "kd_v5_raw_posts", "kd_v5_config", "kd_v5_last_sync",
       "kd_v4_raw_posts", "kd_v4_config", "kd_v4_last_sync",
@@ -2111,11 +2115,11 @@ const KRASNODAR_DISTRICTS = [
   "Новая Адыгея", "Энем", "Бауцентр"
 ];
 
-const EXCLUDE_BEFORE_RE = /(?:взнос|пв\b|первоначальн|мат\.?\s*кап|маткап|материнск|скидк|торг\s+на|выгод[а-яё]*\s+на|субсид|доплат|комисси|ипотек[а-яё]*\s+до|лимит|одобрени|долг|обременени|плат[её]ж|ежемесячн|страховк|депозит|залог|коммунал|на\s+ремонт|ремонт\s+на|вложен|сертификат|херсонск|эскроу|цена\s+за\s+м|стоимость\s+м|за\s+квадрат|за\s+1\s*м|снижен[а-яё]*\s+на|дешевле\s+на|старая\s+цена|вместо|ранее|было|была|налог|за\s+услуги|оформлени)/i;
+const EXCLUDE_BEFORE_RE = /(?:взнос|пв\b|первоначальн|мат\.?\s*кап|маткап|материнск|скидк|торг\s+на|выгод[а-яё]*\s+на|субсид|доплат|комисси|ипотек[а-яё]*\s+до|лимит|одобрени|долг|обременени|плат[её]ж|ежемесячн|страховк|депозит|залог|коммунал|на\s+ремонт|ремонт\s+на|вложен|сертификат|херсонск|эскроу|цена\s+за\s+м|стоимость\s+м|за\s+квадрат|за\s+1\s*м|снижен[а-яё]*\s+на|дешевле\s+на|старая\s+цена|вместо|ранее|было|была|налог|за\s+услуги|оформлени|кадастр|инн\b|огрн\b|id\b)/i;
 const EXCLUDE_AFTER_SALE_RE = /^\s*(?:(?:\/|за)\s*(?:м2|м²|кв|1\s*м|квадрат)|(?:\/|в)\s*(?:мес|месяц|сут|сутки|день)|[—–\-]?\s*(?:первоначальн|пв\b|взнос|скидк|торг|маткап|мат\.?\s*кап|залог|депозит|комисси|вложен|на\s+ремонт|старая)|(?:->|→|➡|➡️))/i;
 const EXCLUDE_AFTER_SQM_RE = /^\s*(?:(?:\/|за)\s*(?:м2|м²|кв|1\s*м|квадрат)|(?:->|→|➡|➡️))/i;
 
-const AMOUNT_SRC = "(?:(\\d{1,3})[ \\t]*(?:млн\\.?|миллион[а-яё]*)[ \\t]+(\\d{1,3})[ \\t]*(?:тыс\\.?|т\\.?[ \\t]*р\\.?)|(\\d{1,3})[ \\t]*(?:млн\\.?|миллион[а-яё]*)[ \\t]+(\\d{3})(?![0-9а-яёa-z]|[ \\t]*(?:м2|м²|кв|эт|сот|комн|год))|(\\d{1,3}(?:[.,]\\d{1,3})?)[ \\t]*(?:млн\\.?|миллион[а-яё]*)|(\\d{1,3}(?:[ .,\\u00a0\\u202f]\\d{3})+|\\d{3,5})[ \\t]*(?:тыс\\.?(?:[ \\t]*р(?:уб)?\\.?)?|т\\.?[ \\t]*р\\.?|к(?![а-яёa-z0-9]))|(\\d{1,3}(?:[ .,\\u00a0\\u202f]\\d{3}){1,2}|\\d{5,9}))";
+const AMOUNT_SRC = "(?:(\\d{1,3})[ \\t]*(?:млн\\.?|миллион[а-яё]*|лям[а-яё]*)[ \\t]*(\\d{1,3})[ \\t]*(?:тыс\\.?|т\\.?[ \\t]*р\\.?)|(\\d{1,3})[ \\t]*(?:млн\\.?|миллион[а-яё]*|лям[а-яё]*)[ \\t]+(\\d{3})(?![0-9а-яёa-z]|[ \\t]*(?:м2|м²|кв|эт|сот|комн|год))|(\\d{1,3}(?:[.,]\\d{1,3})?)[ \\t]*(?:млн\\.?(?:[ \\t]*р(?:уб)?\\.?)?|миллион[а-яё]*|лям[а-яё]*|м(?=[ \\t]*(?:₽|руб|р\\.|р(?![а-яёa-z]))))|(\\d{1,3}(?:[ .,\\u00a0\\u202f]\\d{3})+|\\d{3,5})[ \\t]*(?:тыс\\.?(?:[ \\t]*р(?:уб)?\\.?)?|т\\.?[ \\t]*р\\.?|тр(?![а-яёa-z])|к(?![а-яёa-z0-9]))|(\\d{1,3}(?:[ .,\\u00a0\\u202f]\\d{3}){1,2}|\\d{5,9}))";
 const AMOUNT_RE = new RegExp(AMOUNT_SRC, "i");
 
 function cleanForPrice(text) {
@@ -2124,7 +2128,7 @@ function cleanForPrice(text) {
   t = t.replace(/\b\d{1,2}\.\d{1,2}\.\d{2,4}\b/g, " ");
   t = t.replace(/(^|[^\d])(?:\+7|8|7)[\s\-\(\)]*\d{3}[\s\-\(\)]*\d{3}[\s\-]*\d{2}[\s\-]*\d{2}(?!\d)/g, "$1 ");
   t = t.replace(/(^|[^\d])\d{3}[\s\-]\d{2}[\s\-]\d{2}(?!\d)/g, "$1 ");
-  t = t.replace(/(^|[^\d])\d{10,}(?!\d)/g, "$1 ");
+  t = t.replace(/(^|[^\d])\d{9,}(?!\d)/g, "$1 ");
   return t;
 }
 
@@ -2139,7 +2143,7 @@ function amountMatchToValue(m) {
 
 function extractPriceInfo(rawText) {
   const cleaned = cleanForPrice(rawText);
-  const hasSaleWord = /(?:прода[её]тся|продажа|куп[ия]|ипотек|новострой|собственник|в\s+договоре|млн|плат[её]ж|ежемесячн|первоначальн|взнос|₽\s*\/\s*м|за\s*м²)/i.test(cleaned);
+  const hasSaleWord = /(?:прода[её]тся|продажа|куп[ия]|ипотек|новострой|собственник|в\s+договоре|млн|лям|плат[её]ж|ежемесячн|первоначальн|взнос|₽\s*\/\s*м|за\s*м²)/i.test(cleaned);
   const hasExplicitRent = /(?:аренд[ауы]|сдам\b|сда[её]тся\s+(?:кварт|студи|комн|дом|помещ|на\s+долг|посуточ)|посуточн|долгосрочн)/i.test(cleaned);
   const hasPerMonth = /(?:₽|руб\.?|р\.?)\s*(?:\/\s*мес|в\s+месяц)/i.test(cleaned);
   const isRent = hasExplicitRent || (hasPerMonth && !hasSaleWord);
@@ -2147,7 +2151,7 @@ function extractPriceInfo(rawText) {
   const minV = isRent ? 8000 : 300000;
   const maxV = isRent ? 500000 : 200000000;
 
-  const filler = "[^\\d\\n]{0,20}";
+  const filler = "[^\\d\\n]{0,20}(?:\\n[ \\t]*[^\\d\\n]{0,10})?";
   const labelPatterns = [
     new RegExp("(?:новая|актуальная|итоговая|финальная|супер)\\s*[- ]?\\s*цена" + filler + AMOUNT_SRC, "gi"),
     new RegExp("(?:цена|стоимость|прайс|прода[её]тся\\s+за|продажа\\s+за|всего\\s+за|отдам\\s+за|отдадим\\s+за)" + filler + AMOUNT_SRC, "gi")
@@ -2193,7 +2197,7 @@ function extractPriceInfo(rawText) {
   }
 
   if (!isRent) {
-    const fmtRe = /(^|[^\d])(\d{1,3}[ .,\u00a0\u202f]\d{3}[ .,\u00a0\u202f]\d{3})(?!\d)/g;
+    const fmtRe = /(^|[^\d])(\d{1,3}[ .,\u00a0\u202f]\d{3}[ .,\u00a0\u202f]\d{3}|\d{7,8})(?!\d)/g;
     let fm;
     while ((fm = fmtRe.exec(cleaned)) !== null) {
       const numStart = fm.index + fm[1].length;
@@ -2226,7 +2230,7 @@ function parsePostText(rawText, source, sourceUrl, photos = [], dateStr = null, 
   if (areaMatch) area = parseFloat(areaMatch[1].replace(",", ".")) || 0;
 
   let floor = "";
-  const floorMatch = text.match(/(?:этаж|эт\.?)\s*[:\-]?\s*(\d{1,2}\s*\/\s*\d{1,2}|\d{1,2})/i) || text.match(/\b(\d{1,2}\/\d{1,2})\s*(?:эт|этаж)?/i);
+  const floorMatch = text.match(/(?:этаж|эт\.?)\s*[:\-]?\s*(\d{1,2}\s*\/\s*\d{1,2}|\d{1,2})/i) || text.match(/\b(\d{1,2}\/\d{1,2})(?=\s|\(|,|$|эт)/i);
   if (floorMatch) floor = floorMatch[1].replace(/\s+/g, "");
 
   let type = "1-к";
@@ -2504,23 +2508,52 @@ function syncVKJsonp() {
 async function syncMaxFeed() {
   const feedUrl = (config.maxFeedUrl || "").trim();
   if (!feedUrl) {
-    appendSyncLog("MAX: JSON-лента не задана (добавляйте посты через «Быстрый импорт»).");
+    appendSyncLog("MAX: автозагрузка работает через MAX_BOT_TOKEN в GitHub Secrets или через «Быстрый импорт» ниже.");
     return 0;
   }
-  appendSyncLog("MAX: загрузка JSON-ленты...");
+  if (/^https?:\/\/(?:www\.|web\.)?max\.ru\/join\//i.test(feedUrl)) {
+    appendSyncLog("MAX: ссылка max.ru/join/... — это приглашение в канал (HTML), она работает только для кнопки «Написать в MAX». Для автозагрузки постов добавьте MAX_BOT_TOKEN в GitHub Secrets.");
+    return 0;
+  }
+  appendSyncLog("MAX: загрузка ленты...");
   const res = await fetch(feedUrl);
-  const data = await res.json();
-  const list = Array.isArray(data) ? data : (data.items || data.posts || []);
+  const raw = await res.text();
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("<!DOCTYPE") || trimmed.startsWith("<html")) {
+    appendSyncLog("MAX: по ссылке вернулась HTML-страница, а не JSON/RSS. Используйте MAX_BOT_TOKEN в GitHub Secrets или «Быстрый импорт».");
+    return 0;
+  }
   let added = 0;
-  list.forEach((item, i) => {
-    const text = item.description || item.text || "";
-    const parsed = parsePostText(text, "max", item.url || config.maxUrl || "https://max.ru/", item.photos || [], item.date, item.id || `max-feed-${i}`);
-    if (!parsed) return;
-    if (item.title) parsed.title = item.title;
-    if (item.price) parsed.price = Number(item.price);
-    if (item.area) parsed.area = Number(item.area);
-    if (mergeIncomingPost(parsed)) added++;
-  });
+  if (trimmed.startsWith("<")) {
+    const xml = new DOMParser().parseFromString(trimmed, "text/xml");
+    const items = xml.querySelectorAll("item, entry");
+    items.forEach((el, i) => {
+      const title = (el.querySelector("title")?.textContent || "").trim();
+      const desc = (el.querySelector("description, summary, content")?.textContent || "").replace(/<[^>]+>/g, " ").trim();
+      const link = el.querySelector("link")?.textContent?.trim() || el.querySelector("link")?.getAttribute("href") || config.maxUrl || "https://max.ru/";
+      const text = title && !desc.includes(title) ? `${title}
+${desc}` : (desc || title);
+      if (!isRealEstatePost(text)) return;
+      const parsed = parsePostText(text, "max", link, [], null, `max-rss-${i}-${text.length}`);
+      if (parsed && mergeIncomingPost(parsed)) added++;
+    });
+  } else {
+    const data = JSON.parse(trimmed);
+    const list = Array.isArray(data) ? data : (data.items || data.posts || data.messages || []);
+    list.forEach((item, i) => {
+      const text = item.description || item.text || "";
+      const parsed = parsePostText(text, "max", item.url || config.maxUrl || "https://max.ru/", item.photos || [], item.date, item.id || `max-feed-${i}`, {
+        videos: item.videos || [],
+        hasVideo: Boolean(item.hasVideo || (item.videos && item.videos.length)),
+        videoPoster: item.videoPoster || ""
+      });
+      if (!parsed) return;
+      if (item.title) parsed.title = item.title;
+      if (item.price) parsed.price = Number(item.price);
+      if (item.area) parsed.area = Number(item.area);
+      if (mergeIncomingPost(parsed)) added++;
+    });
+  }
   appendSyncLog(`MAX: новых объектов: ${added}.`);
   return added;
 }
@@ -2825,6 +2858,12 @@ function toggleCardMute(btn) {
 }
 
 function handleCardVideoError(vid) {
+  if (vid.dataset.remote && !vid.dataset.triedRemote) {
+    vid.dataset.triedRemote = "1";
+    vid.src = vid.dataset.remote;
+    vid.load();
+    return;
+  }
   const wrap = vid.closest(".card-media");
   if (!wrap || wrap.dataset.fallbackShown === "1") return;
   wrap.dataset.fallbackShown = "1";
@@ -2899,6 +2938,7 @@ function renderCardHtml(item) {
     mediaHtml = `
       <video class="auto-feed-video"
         data-src="${escapeAttr(directVideos[0])}"
+        data-remote="${escapeAttr((item.remoteVideos && item.remoteVideos[0] && item.remoteVideos[0] !== directVideos[0]) ? item.remoteVideos[0] : "")}"
         src="${escapeAttr(directVideos[0])}"
         poster="${escapeAttr(cover)}"
         autoplay muted loop playsinline webkit-playsinline preload="metadata"
@@ -2997,26 +3037,40 @@ function openDetail(id) {
   const directVideos = (item.videos || []).filter(Boolean);
   const photos = (item.photos && item.photos.length) ? item.photos : [];
   const embedUrl = getInlineEmbedUrl(item);
-  const isVideoPost = Boolean(directVideos.length || item.hasVideo || embedUrl);
+  // ВАЖНО: обычный пост Telegram без видео НЕ считаем видеопостом (иначе открывался пустой чёрный iframe!)
+  const isVideoPost = Boolean(directVideos.length || item.hasVideo || item.embedUrl);
   const poster = item.videoPoster || photos[0] || fallback;
   const hasPrice = Number(item.price) > 0;
   const sqm = (hasPrice && !item.isRent && item.area) ? Math.round(item.price / item.area).toLocaleString("ru-RU") + " ₽/м²" : "—";
   const telHref = "tel:" + normalizePhoneRaw(config.phoneRaw);
+  const sourceLink = item.sourceUrl || (item.mergedSources && item.mergedSources[0] ? item.mergedSources[0].url : "");
 
   // Приостанавливаем видео в ленте, пока открыто окно объекта
   document.querySelectorAll("video.auto-feed-video").forEach(v => { if (!v.paused) v.pause(); });
 
   let detailMediaHtml = "";
   if (directVideos.length) {
+    const remoteVid = (item.remoteVideos && item.remoteVideos[0] && item.remoteVideos[0] !== directVideos[0]) ? item.remoteVideos[0] : "";
     detailMediaHtml = `
-      <div class="gallery-wrap is-video" id="detailMediaBox">
-        <video id="detailMainVideo" src="${escapeAttr(directVideos[0])}" poster="${escapeAttr(poster)}" controls autoplay muted loop playsinline webkit-playsinline preload="auto"
-          onerror="switchDetailToEmbed('${escapeAttr(embedUrl)}', '${escapeAttr(item.sourceUrl || "")}')"></video>
+      <div class="gallery-wrap is-video" id="detailMediaBox" data-embed="${escapeAttr(embedUrl)}" data-source="${escapeAttr(sourceLink)}" data-poster="${escapeAttr(poster)}" data-fallback="${escapeAttr(fallback)}">
+        <video id="detailMainVideo" src="${escapeAttr(directVideos[0])}" data-remote="${escapeAttr(remoteVid)}" poster="${escapeAttr(poster)}" controls autoplay muted loop playsinline webkit-playsinline preload="auto"
+          onerror="handleDetailVideoError(this)"></video>
       </div>`;
-  } else if (isVideoPost && embedUrl) {
+  } else if (isVideoPost) {
+    // Видео без прямой mp4-ссылки (>20 МБ): показываем постер + кнопки запуска (без слепого чёрного iframe!)
     detailMediaHtml = `
-      <div class="gallery-wrap is-video" id="detailMediaBox" style="max-height:none; display:block;">
-        <iframe class="tg-embed-frame" src="${escapeAttr(embedUrl)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      <div class="gallery-wrap is-video" id="detailMediaBox" style="position:relative; min-height:250px;" data-embed="${escapeAttr(embedUrl)}" data-source="${escapeAttr(sourceLink)}">
+        <img class="video-bg-dim" src="${escapeAttr(poster)}" data-fallback="${escapeAttr(fallback)}" alt="" onerror="this.onerror=null;this.src=this.dataset.fallback;" />
+        <div class="video-fallback-overlay">
+          <button type="button" class="play-circle-btn" onclick="openDetailEmbedOrSource()" aria-label="Смотреть видео">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          </button>
+          <div class="video-fallback-label">▶ Видео-обзор${item.videoDuration ? " • " + escapeHtml(item.videoDuration) : ""}</div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+            ${embedUrl ? `<button type="button" class="btn btn-yellow btn-sm" onclick="openDetailEmbedOrSource()">Включить здесь</button>` : ""}
+            ${sourceLink ? `<a href="${escapeAttr(sourceLink)}" target="_blank" rel="noopener" class="btn btn-tg btn-sm">Открыть в канале ↗</a>` : ""}
+          </div>
+        </div>
       </div>`;
   } else {
     const imgSrc = photos[0] || fallback;
@@ -3122,15 +3176,44 @@ function setDetailVideo(btn) {
   btn.classList.add("active");
 }
 
-function switchDetailToEmbed(embedUrl, sourceUrl) {
+function handleDetailVideoError(vid) {
+  if (vid.dataset.remote && !vid.dataset.triedRemote) {
+    vid.dataset.triedRemote = "1";
+    vid.src = vid.dataset.remote;
+    vid.load();
+    return;
+  }
   const box = document.getElementById("detailMediaBox");
   if (!box) return;
+  const poster = box.dataset.poster || box.dataset.fallback || "";
+  const embedUrl = box.dataset.embed || "";
+  const sourceUrl = box.dataset.source || "";
+  box.style.position = "relative";
+  box.style.minHeight = "250px";
+  box.innerHTML = `
+    ${poster ? `<img class="video-bg-dim" src="${escapeAttr(poster)}" alt="" />` : ""}
+    <div class="video-fallback-overlay">
+      <div class="video-fallback-label">Видео недоступно напрямую в сети</div>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:6px;">
+        ${sourceUrl ? `<a href="${escapeAttr(sourceUrl)}" target="_blank" rel="noopener" class="btn btn-yellow btn-sm">Смотреть в канале ↗</a>` : ""}
+        ${embedUrl ? `<button type="button" class="btn btn-dark btn-sm" onclick="openDetailEmbedOrSource()">Попробовать плеер</button>` : ""}
+      </div>
+    </div>`;
+}
+
+function openDetailEmbedOrSource() {
+  const box = document.getElementById("detailMediaBox");
+  if (!box) return;
+  const embedUrl = box.dataset.embed || "";
+  const sourceUrl = box.dataset.source || "";
   if (embedUrl) {
     box.style.maxHeight = "none";
     box.style.display = "block";
-    box.innerHTML = `<iframe class="tg-embed-frame" src="${escapeAttr(embedUrl)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>`;
+    box.innerHTML = `
+      <iframe class="tg-embed-frame" src="${escapeAttr(embedUrl)}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+      ${sourceUrl ? `<div style="padding:8px; text-align:center; background:#121217;"><a href="${escapeAttr(sourceUrl)}" target="_blank" rel="noopener" class="btn btn-tg btn-sm">Не загрузилось? Открыть в канале ↗</a></div>` : ""}`;
   } else if (sourceUrl) {
-    box.innerHTML = `<div style="padding:28px; text-align:center;"><a href="${escapeAttr(sourceUrl)}" target="_blank" rel="noopener" class="btn btn-tg">Открыть видео в канале ↗</a></div>`;
+    window.open(sourceUrl, "_blank", "noopener");
   }
 }
 
@@ -3591,7 +3674,15 @@ async function saveSettings() {
   config.vkGroupId = document.getElementById("sVkGroup").value.trim().replace(/\D/g, "") || "244465560";
   config.vkUrl = `https://vk.ru/club${config.vkGroupId}`;
   config.vkToken = document.getElementById("sVkToken").value.trim();
-  config.maxFeedUrl = document.getElementById("sMaxFeedUrl").value.trim();
+  let feedVal = document.getElementById("sMaxFeedUrl").value.trim();
+  if (/^https?:\/\/(?:www\.|web\.)?max\.ru\/join\//i.test(feedVal)) {
+    if (!config.maxUrl) config.maxUrl = feedVal;
+    feedVal = "";
+    document.getElementById("sMaxUrl").value = config.maxUrl;
+    document.getElementById("sMaxFeedUrl").value = "";
+    showToast("Ссылка max.ru/join/... перенесена в кнопку MAX (для автосбора постов нужен MAX_BOT_TOKEN в GitHub)");
+  }
+  config.maxFeedUrl = feedVal;
   config.dedupThreshold = Math.min(90, Math.max(40, Number(document.getElementById("sDedupThreshold").value) || 55));
   config.autoSyncOnLoad = document.getElementById("sAutoSync").checked;
 
